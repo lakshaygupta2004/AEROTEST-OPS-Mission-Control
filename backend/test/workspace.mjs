@@ -1,0 +1,135 @@
+import sp from "@sparticuz/chromium";
+import { chromium } from "playwright-core";
+import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import assert from "node:assert/strict";
+import handler from "../api/control.js";
+const base = "http://127.0.0.1:4173";
+const api = createServer(async (req, res) => {
+  if (req.url === "/api/control") {
+    let raw = "";
+    for await (const part of req) raw += part;
+    req.body = JSON.parse(raw || "{}");
+    return handler(req, res);
+  }
+});
+await new Promise((ok) => api.listen(4199, "127.0.0.1", ok));
+const server = createServer(async (req, res) => {
+  let file = req.url === "/" ? "index.html" : req.url.slice(1);
+  if (!/^[a-z]+\.(js|html|css)$/.test(file)) {
+    res.writeHead(404);
+    return res.end();
+  }
+  const text = await readFile("../web/dist/" + file, "utf8");
+  res.setHeader(
+    "content-type",
+    file.endsWith("js")
+      ? "application/javascript"
+      : file.endsWith("css")
+        ? "text/css"
+        : "text/html",
+  );
+  res.end(
+    text.replace(
+      /<meta name="api" content="[^"]+"[^>]*>/,
+      '<meta name="api" content="http://127.0.0.1:4199/">',
+    ),
+  );
+});
+await new Promise((ok, no) =>
+  server.on("error", no).listen(4173, "127.0.0.1", ok),
+);
+const b = await chromium.launch({
+  executablePath: await sp.executablePath(),
+  args: sp.args.filter(
+    (x) =>
+      !["--disable-web-security", "--allow-running-insecure-content"].includes(
+        x,
+      ),
+  ),
+});
+try {
+  const page = await b.newPage({ viewport: { width: 1440, height: 920 } });
+  const errors = [];
+
+  page.on("pageerror", (e) => {
+    errors.push(e.message);
+    console.error(e.message);
+  });
+  page.setDefaultTimeout(6000);
+  await page.goto(base);
+  const click = (s) => page.locator(s).first().click();
+  await page.waitForSelector(".hero");
+  if (process.env.SHOT) await page.screenshot({ path: "/tmp/overview.png" });
+  await click("[data-action=self]");
+  await click('[data-filter=priority]:has-text("P0")');
+  await click("[data-action=apply]");
+  await click('nav a[href="#4"]');
+  assert.equal(await page.locator("tbody tr").count(), 1);
+  await click("#assistant");
+  await page.locator("#question input").fill("show P0 cases");
+  await click("#question button");
+  assert.match(await page.locator("#messages").innerText(), /1 matching/);
+  await click("#close");
+  for (const width of [1440, 820, 390]) {
+    await page.setViewportSize({ width, height: 840 });
+    for (const n of ["home", 1, 2, 3, 4, 5, 6, "settings", "history"]) {
+      await page.goto(base + "/#" + n);
+      await page.waitForFunction(
+        () =>
+          document.querySelector("aside [aria-current]")?.hash ===
+          location.hash,
+      );
+      assert.equal(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        true,
+        "overflow " + n + " " + width,
+      );
+    }
+  }
+  console.log(
+    "Navigation, chatbot and filters passed at desktop, tablet and mobile widths",
+  );
+  if (process.env.LIVE_HOME === "yes") {
+    await page.goto(base + "/#settings");
+    await page.waitForSelector(".box code");
+    process.env.DEVICE_SHA256 = await page
+      .locator(".box code")
+      .last()
+      .innerText();
+    process.env.ALLOWED_ORIGINS = "https://www.air.irctc.co.in";
+    await click("[data-action=pair]");
+    await page.getByText("Paired", { exact: true }).waitFor();
+    await page.goto(base + "/#1");
+    await page.locator("#url").fill("https://www.air.irctc.co.in/");
+    await page.locator("#source").fill('P0 S1 Display "One Way"');
+    await click("[data-action=analyze]");
+    await click('nav a[href="#5"]');
+    await click("#approve");
+    await click("[data-action=execute]");
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector("#terminal")
+          ?.textContent.includes("Browser closed"),
+      null,
+      { timeout: 68000 },
+    );
+    console.log(await page.locator("#terminal").innerText());
+    await page.locator("#screen img").waitFor();
+    await click('nav a[href="#6"]');
+    await page.locator("img").waitFor();
+    const wait = page.waitForEvent("download");
+    await click("[data-action=zip]");
+    await (await wait).saveAs("/tmp/mission-live.zip");
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  await b.close();
+  api.closeAllConnections();
+  api.close();
+  server.closeAllConnections();
+  server.close();
+}

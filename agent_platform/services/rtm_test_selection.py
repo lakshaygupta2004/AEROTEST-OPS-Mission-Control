@@ -26,6 +26,7 @@ def select_test_cases(
     defect_ids: Iterable[str] | None = None,
     dependency_ids: Iterable[str] | None = None,
     priorities: Iterable[str] | str | None = None,
+    severities: Iterable[str] | str | None = None,
     tag_expression: str | None = None,
 ) -> dict[str, Any]:
     """Select existing, RTM-linked cases for a suite or explicit selection.
@@ -35,6 +36,10 @@ def select_test_cases(
     ``SELECTED`` requires case IDs, requirement IDs, or both.
     """
     suite_name, suite_priorities = _normalize_suite(suite)
+    values = severities.split("+") if isinstance(severities, str) else list(severities or ())
+    severity_filter = {str(v).strip().upper() for v in values}
+    if len(severity_filter) != len(values) or any(not re.fullmatch(r"S[1-5]", v) for v in severity_filter):
+        raise ValueError("Severity filters must be unique S1-S5 values.")
     requested_priorities = _normalize_priorities(priorities)
     priority_filter = (
         suite_priorities & requested_priorities
@@ -111,10 +116,10 @@ def select_test_cases(
         raise ValueError("SELECTED requires explicit test_case_ids and/or requirement_ids.")
     if suite_name == "CUSTOM" and not (
         requested_cases or requested_requirements or requested_defects
-        or priority_filter or tag_ast is not None
+        or priority_filter or severity_filter or tag_ast is not None
     ):
         raise ValueError(
-            "CUSTOM requires at least one explicit case, requirement, defect, priority, or tag-expression filter."
+            "CUSTOM requires at least one explicit case, requirement, defect, priority, severity, or tag-expression filter."
         )
 
     allowed_cases = requested_cases if requested_cases else set(case_by_id)
@@ -146,6 +151,9 @@ def select_test_cases(
             if requested_cases or requested_requirements:
                 exclude(case_id, "OUTSIDE_EXPLICIT_SELECTION", "Case is outside the requested case/requirement IDs.")
                 continue
+        if severity_filter and str(case.get("severity", "")).strip().upper() not in severity_filter:
+            exclude(case_id, "SEVERITY_NOT_MATCHED", "Potential impact is outside the selected scope.")
+            continue
         if suite_priorities:
             matches = str(case.get("priority", "")).strip().upper() in suite_priorities
             reason_code = "PRIORITY_NOT_MATCHED"
@@ -196,6 +204,8 @@ def select_test_cases(
             exclude(case_id, reason_code, _excluded_message(reason_code, suite_name))
 
     for case_id in requested_dependencies:
+        if severity_filter and str(case_by_id[case_id].get("severity", "")).strip().upper() not in severity_filter:
+            continue
         selected_reasons[case_id] = "DEPENDENCY_REGRESSION"
         excluded_reasons.pop(case_id, None)
 
@@ -216,6 +226,7 @@ def select_test_cases(
 
     return {
         "suite": suite_name,
+        **({"severities": sorted(severity_filter)} if severity_filter else {}),
         "priorities": sorted(priority_filter, key=lambda value: int(value[1:])) if priority_filter else [],
         "tag_expression": tag_expression,
         "selected_ids": selected_ids,

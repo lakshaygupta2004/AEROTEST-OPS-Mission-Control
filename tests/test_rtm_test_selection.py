@@ -273,3 +273,12 @@ def test_declared_dependencies_keep_regression_reason_for_any_suite():
         item["test_case_id"]: item["reason_code"]
         for item in result["selection_reasons"]
     }["TC-2"] == "DEPENDENCY_REGRESSION"
+
+
+def test_severity_is_independent_of_priority_and_missing_is_not_a_match():
+    cases = [dict(c, severity=s) for c, s in zip(CASES, ["S2", "S1", "S3", "", "S4"])]
+    result = select_test_cases(cases, RTM, "CUSTOM", priorities="P2", severities="S1+S2")
+    assert result["selected_ids"] == ["TC-2"]
+    assert select_test_cases(cases, RTM, "CUSTOM", severities="S1+S2")["selected_ids"] == ["TC-1", "TC-2"]
+    with pytest.raises(ValueError):
+        select_test_cases(cases, RTM, "ALL", severities="S6")

@@ -43,3 +43,4 @@ chrome-profile*/
 handover/
 .vscode/
 .idea/
+/web/dist/

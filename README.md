@@ -1,3 +1,29 @@
+# Aerotest Ops · Mission Control
+
+[Workspace](https://aerotest-mission-ui.vercel.app) · [API health](https://aerotest-mission-api.vercel.app/health) · [Project decisions](documentation/MISSION_CONTROL.md)
+
+This implementation adds a browser-based workbench alongside the existing local Flask and Java tooling. Start with **Check this site**, review the criteria, select priorities and impact levels, apply the filter to the workflow, then approve the exact checks in Agent 5. Agent 6 provides observation frames, logs, traceability, a six-sheet XLSX, HTML, JSON, CSV, JUnit and a checksummed ZIP. Stored runs stay in the current browser.
+
+## Run locally
+
+Use Node 24. Run `npm ci && npm test && npm run build` in web and `npm ci && npm run build` in backend. From backend, run `node test/workspace.mjs` for the two-origin Chromium UI check. Set LIVE_HOME=yes only for an authorized read-only IRCTC Air homepage check. It writes a local ZIP under /tmp. The separate test/live.mjs diagnostic checks a dynamic title which can differ by render timing.
+
+For interactive development start `npm start` in backend. Serve the web build at http://127.0.0.1:4173 with its API meta tag pointed to http://127.0.0.1:5055/ in the local output only. The production build accepts a validated HTTPS BACKEND_URL. Update connect-src and WEB_ORIGIN when moving domains.
+
+## Deployment and limits
+
+Use separate Vercel roots web and backend. Both use npm ci and npm run build. The public browser scope is the fixed workspace homepage. Other approved sites need a paired device. Copy the public SHA-256 fingerprint shown under Device & integrations into the backend DEVICE_SHA256 setting, and set ALLOWED_ORIGINS to comma-separated reviewed HTTPS origins. Redeploy. The browser stores a non-exportable signing key. Remove the setting to revoke. The worker limits resource requests to the target origin. Third-party assets and cross-origin services may be blocked. Rate limiting is instance-local.
+
+Use fresh server secrets for JIRA_URL, JIRA_EMAIL, JIRA_API_TOKEN and JIRA_PROJECT_KEY. For optional suggestions and chat configure OPENAI_API_KEY, OPENAI_MODEL and AEROTEST_LIVE_OPENAI_ENABLED=true. Only approved inputs should be sent to the model. Rules is the default. The hosted workflow implements text, title and page visibility checks with limited source extraction. Other actions require mapping. The separately gated flight journey requires both AEROTEST_LIVE_SEARCH_ENABLED and AEROTEST_LIVE_LOGIN_POPUP_ENABLED, a paired device and explicit approval. Its inventory-dependent steps remain unverified. No checkout is permitted.
+
+The Node worker runs Playwright Chromium and streams step images, not a continuous desktop. Stop aborts the client request and requests browser closure. The Java TestNG export is source only. Extent and Allure are unavailable for this worker. The local legacy Flask agents remain separate. No historic metrics are inherited by the hosted workspace.
+
+---
+
+## Original local project reference
+
+The following documentation describes the original upstream project and its historical deployments. Use the workspace links above for this repository.
+
 <div align="center">
 
 # AEROTEST OPS

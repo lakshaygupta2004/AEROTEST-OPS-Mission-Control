@@ -1,0 +1,1 @@
+{"framework":null,"buildCommand":"npm run build","installCommand":"npm ci","functions":{"api/control.js":{"maxDuration":120,"includeFiles":"node_modules/@sparticuz/chromium/bin/**"}},"rewrites":[{"source":"/","destination":"/api/control"},{"source":"/health","destination":"/api/control"}]}
