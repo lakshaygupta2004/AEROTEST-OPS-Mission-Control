@@ -16,7 +16,7 @@ Use separate Vercel roots web and backend. Both use npm ci and npm run build. Th
 
 Use fresh server secrets for JIRA_URL, JIRA_EMAIL, JIRA_API_TOKEN and JIRA_PROJECT_KEY. For optional suggestions and chat configure OPENAI_API_KEY, OPENAI_MODEL and AEROTEST_LIVE_OPENAI_ENABLED=true. Only approved inputs should be sent to the model. Rules is the default. The hosted workflow implements text, title and page visibility checks with limited source extraction. Other actions require mapping. The separately gated flight journey requires both AEROTEST_LIVE_SEARCH_ENABLED and AEROTEST_LIVE_LOGIN_POPUP_ENABLED, a paired device and explicit approval. Its inventory-dependent steps remain unverified. No checkout is permitted.
 
-The Node worker runs Playwright Chromium and streams step images, not a continuous desktop. Stop aborts the client request and requests browser closure. The Java TestNG export is source only. Extent and Allure are unavailable for this worker. The local legacy Flask agents remain separate. No historic metrics are inherited by the hosted workspace.
+The Node worker streams Chromium step images. Java 21 Selenium uses a fixed TestNG harness attached to the same browser for title, text and page-load checks. Stop aborts the client request and requests browser closure. The Java TestNG export is source only. Agent 6 verifies SHA-256 digests for optional ExtentReports HTML, Allure result files and single-file Allure HTML. Run bash build-runtime.sh in backend before running native checks locally. The local legacy Flask agents remain separate. No historic metrics are inherited by the hosted workspace.
 
 ---
 

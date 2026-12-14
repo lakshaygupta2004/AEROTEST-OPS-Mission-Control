@@ -1,33 +1,39 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { selenium } from "./runtime.js";
 import { chromium } from "playwright-core";
 import sp from "@sparticuz/chromium";
 import { flight } from "./flight.js";
 import { air } from "./policy.js";
 
-export async function execute(url, cases, emit, signal) {
-  let browser, page, current, timer;
+export async function execute(url, cases, emit, signal, engine = "chromium") {
+  let profile, browser, page, current, timer;
   const stop = () => browser?.close().catch(() => {});
   signal.addEventListener("abort", stop);
   try {
     emit({ message: "Starting isolated Chromium" });
-    browser = await chromium.launch({
-      args: sp.args.filter(
-        (x) =>
-          ![
-            "--disable-web-security",
-            "--allow-running-insecure-content",
-          ].includes(x),
-      ),
+    profile = await mkdtemp(join(tmpdir(), "mission-browser-"));
+    browser = await chromium.launchPersistentContext(profile, {
+      viewport: { width: 1280, height: 800 },
+      acceptDownloads: false,
+      serviceWorkers: "block",
+      args: sp.args
+        .filter(
+          (x) =>
+            ![
+              "--disable-web-security",
+              "--allow-running-insecure-content",
+            ].includes(x),
+        )
+        .concat(engine === "java" ? ["--remote-debugging-port=0"] : []),
       executablePath: await sp.executablePath(),
       timeout: 25000,
     });
     signal.throwIfAborted();
     timer = setTimeout(stop, 90000);
-    const ctx = await browser.newContext({
-      viewport: { width: 1280, height: 800 },
-      acceptDownloads: false,
-      serviceWorkers: "block",
-    });
-    page = await ctx.newPage();
+    const ctx = browser;
+    page = ctx.pages()[0] || (await ctx.newPage());
     page.setDefaultTimeout(9000);
     await ctx.routeWebSocket("**/*", (ws) => ws.close());
     await ctx.route("**/*", async (route) => {
@@ -108,6 +114,12 @@ export async function execute(url, cases, emit, signal) {
       if (url.origin === air)
         await page.locator("#stationFrom").waitFor({ timeout: 20000 });
       await observe("Page ready · HTTP " + r.status());
+      if (engine === "java") {
+        emit({ id: c.id, message: "Java 21 · Selenium · TestNG · " + c.check });
+        const result = await selenium(profile, page, c, signal);
+        await observe(result.message, result.status);
+        continue;
+      }
       if (c.check === "flight") await flight(page, observe, guard);
       if (["text", "title"].includes(c.check)) {
         try {
@@ -156,5 +168,7 @@ export async function execute(url, cases, emit, signal) {
     clearTimeout(timer);
     signal.removeEventListener("abort", stop);
     await stop();
+    if (profile)
+      await rm(profile, { recursive: true, force: true, maxRetries: 3 });
   }
 }

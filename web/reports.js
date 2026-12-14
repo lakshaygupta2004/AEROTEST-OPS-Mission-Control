@@ -21,7 +21,9 @@ export function files(run) {
   add("report.json", {
     ...meta,
     rows,
-    events: events.map(({ frame, ...e }) => e),
+    events: events.map(({ frame, artifact, ...e }) =>
+      artifact ? { ...e, file: artifact.name, sha256: artifact.sha256 } : e,
+    ),
   });
   add("execution.txt", events.map(log).join("\n"));
   add(
@@ -113,6 +115,10 @@ export function files(run) {
       "</table>",
   );
   events.forEach((e, i) => {
+    if (e.artifact)
+      out[e.artifact.name] = Uint8Array.from(atob(e.artifact.data), (x) =>
+        x.charCodeAt(0),
+      );
     if (e.frame)
       out["frame-" + i + ".png"] = Uint8Array.from(atob(e.frame), (c) =>
         c.charCodeAt(0),

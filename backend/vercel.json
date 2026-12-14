@@ -1,1 +1,21 @@
-{"framework":null,"buildCommand":"npm run build","installCommand":"npm ci","functions":{"api/control.js":{"maxDuration":120,"includeFiles":"node_modules/@sparticuz/chromium/bin/**"}},"rewrites":[{"source":"/","destination":"/api/control"},{"source":"/health","destination":"/api/control"}]}
+{
+  "framework": null,
+  "buildCommand": "npm run build && node verify-integrations.mjs && bash build-runtime.sh",
+  "installCommand": "npm ci",
+  "functions": {
+    "api/control.js": {
+      "maxDuration": 180,
+      "includeFiles": "{runtime.tgz,node_modules/@sparticuz/chromium/bin/**}"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/control"
+    },
+    {
+      "source": "/health",
+      "destination": "/api/control"
+    }
+  ]
+}

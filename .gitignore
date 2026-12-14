@@ -44,3 +44,6 @@ handover/
 .vscode/
 .idea/
 /web/dist/
+/backend/java/target/
+/backend/runtime.tgz
+/backend/.runtime/

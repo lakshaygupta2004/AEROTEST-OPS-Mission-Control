@@ -113,9 +113,9 @@ try {
       () =>
         document
           .querySelector("#terminal")
-          ?.textContent.includes("Browser closed"),
+          ?.textContent.includes("Execution complete"),
       null,
-      { timeout: 68000 },
+      { timeout: 120000 },
     );
     console.log(await page.locator("#terminal").innerText());
     await page.locator("#screen img").waitFor();

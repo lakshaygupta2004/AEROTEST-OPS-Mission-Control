@@ -1,3 +1,5 @@
+import { reports } from "../runtime.js";
+import { createHash } from "node:crypto";
 import { authorize, trusted, own, flatten } from "../policy.js";
 import { execute } from "../worker.js";
 const env = process.env;
@@ -24,9 +26,9 @@ async function jira(key) {
       headers: {
         Authorization:
           "Basic " +
-          Buffer.from(env.JIRA_EMAIL + ":" + env.JIRA_API_TOKEN).toString(
-            "base64",
-          ),
+          Buffer.from(
+            env.JIRA_EMAIL.trim() + ":" + env.JIRA_API_TOKEN.trim(),
+          ).toString("base64"),
       },
       signal: AbortSignal.timeout(15000),
     },
@@ -58,7 +60,7 @@ async function model(body) {
   const r = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {
-      Authorization: "Bearer " + env.OPENAI_API_KEY,
+      Authorization: "Bearer " + env.OPENAI_API_KEY.trim(),
       "content-type": "application/json",
     },
     body: JSON.stringify({
@@ -97,6 +99,7 @@ export default async function handler(req, res) {
       service: "Mission Control",
       status: "ok",
       browser: "Chromium",
+      engines: ["chromium", "java"],
       version: env.VERCEL_GIT_COMMIT_SHA?.slice(0, 8) || "local",
     });
   if (!allowed.includes(origin)) return json(403, { error: "Origin denied" });
@@ -114,7 +117,27 @@ export default async function handler(req, res) {
     if (!body || JSON.stringify(body).length > 45000)
       return json(400, { error: "Check request size" });
     const operator = trusted(body);
-    if (body.action === "session") return json(200, { operator });
+    if (body.action === "session")
+      return json(200, {
+        operator,
+        integrations: operator
+          ? {
+              Jira: Boolean(
+                env.JIRA_URL &&
+                  env.JIRA_EMAIL &&
+                  env.JIRA_API_TOKEN &&
+                  env.JIRA_PROJECT_KEY,
+              ),
+              OpenAI: Boolean(
+                env.OPENAI_API_KEY &&
+                  env.AEROTEST_LIVE_OPENAI_ENABLED === "true",
+              ),
+              Prebooking:
+                env.AEROTEST_LIVE_SEARCH_ENABLED === "true" &&
+                env.AEROTEST_LIVE_LOGIN_POPUP_ENABLED === "true",
+            }
+          : {},
+      });
     if (body.action !== "execute" && !operator)
       return json(403, {
         error: "Pair this browser in Settings to access private integrations.",
@@ -125,6 +148,12 @@ export default async function handler(req, res) {
     if (body.action !== "execute")
       return json(400, { error: "Unknown action" });
     const url = authorize(body, operator);
+    const engine = body.engine ?? "chromium";
+    if (
+      !["java", "chromium"].includes(engine) ||
+      (engine === "java" && body.cases.some((c) => c.check === "flight"))
+    )
+      return json(400, { error: "Use Chromium for the pre-booking journey." });
     const now = Date.now();
     for (const [k, v] of recent) if (v < now) recent.delete(k);
     const ip = req.headers["x-real-ip"] || req.socket?.remoteAddress;
@@ -142,8 +171,45 @@ export default async function handler(req, res) {
             JSON.stringify({ at: new Date().toISOString(), ...e }) + "\n",
           );
       };
-      await execute(url, body.cases, emit, controller.signal);
-      emit({ message: "Browser closed", done: true });
+      const starts = new Map(),
+        results = [];
+      await execute(
+        url,
+        body.cases,
+        (e) => {
+          const now = Date.now();
+          if (e.id && !starts.has(e.id)) starts.set(e.id, now);
+          if (e.id && e.status) {
+            const c = body.cases.find((c) => c.id === e.id);
+            results.push({
+              id: e.id,
+              status: e.status,
+              message: e.message,
+              engine: engine === "java" ? "Selenium TestNG" : "Chromium",
+              start: starts.get(e.id),
+              stop: now,
+              history: createHash("sha256")
+                .update(JSON.stringify([url.href, e.id, c.check, c.expected]))
+                .digest("hex"),
+            });
+          }
+          emit(e);
+        },
+        controller.signal,
+        engine,
+      );
+      emit({ message: "Browser closed" });
+      if (body.nativeReports === true && !controller.signal.aborted) {
+        try {
+          await reports(results, emit, controller.signal);
+        } catch {
+          emit({
+            message:
+              "Native report generation incomplete. Inspect available artifacts.",
+          });
+        }
+      }
+      emit({ message: "Execution complete", done: true });
       res.end();
     } finally {
       busy = false;
