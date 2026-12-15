@@ -41,7 +41,7 @@ export async function execute(url, cases, emit, signal, engine = "chromium") {
         u = new URL(req.url());
       const fareQuery = url.origin === air && cases.some(c => c.check === "flight") &&
         req.method() === "POST" && !req.isNavigationRequest() &&
-        ["/airstqcNewUserTwo/air/search", "/airstqcNewUserTwo/air/lowfare"].includes(u.pathname);
+        ["/airstqcNewUserTwo/air/search", "/airstqcNewUserTwo/air/lowfare", "/airstqcNewUserTwo/air/airprice"].includes(u.pathname);
       if (
         u.origin !== url.origin ||
         u.username ||

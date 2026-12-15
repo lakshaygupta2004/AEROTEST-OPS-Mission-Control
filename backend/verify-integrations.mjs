@@ -71,7 +71,7 @@ if (env.VERCEL_ENV === "production" && env.MC_VERIFY_INTEGRATIONS === "once") {
   }
 }
 
-if(env.VERCEL_ENV==="production" && env.MC_VERIFY_INTEGRATIONS==="issues"){
+if(env.VERCEL_ENV==="production" && env.MC_VERIFY_INTEGRATIONS==="verify-issues"){
  const base=new URL(env.JIRA_URL)
  if(base.protocol==="https:" && base.hostname.endsWith(".atlassian.net")){
  for (const key of (env.MC_ISSUES||'').split(',').slice(0,7)){

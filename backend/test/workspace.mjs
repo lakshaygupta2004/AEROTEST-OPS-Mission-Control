@@ -152,6 +152,11 @@ try {
     const wait = page.waitForEvent("download");
     await click("[data-action=zip]");
     await (await wait).saveAs("/tmp/mission-live.zip");
+    const log = await page.innerText("#terminal");
+    assert.match(log, /Passed/);
+    if (process.env.LIVE_AIR === "yes") assert.match(log, /Blank login popup verified/);
+    assert.match(log, /Generated extent.html/);
+    assert.match(log, /Generated allure.html/);
   }
   assert.deepEqual(errors, []);
 } finally {

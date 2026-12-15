@@ -113,7 +113,7 @@ export async function flight(page, observe, guard) {
     .filter({ hasText: /login/i })
     .filter({ has: at("input[type=password]") })
     .first();
-  await popup.waitFor();
+  await popup.waitFor({timeout:20000});
   await popup.locator("input[placeholder='Enter User ID']:visible").waitFor();
   if (!(await popup.getByRole("button",{name:"Login",exact:true}).isEnabled())) throw Error("Login unavailable");
   const inputs = popup.locator(

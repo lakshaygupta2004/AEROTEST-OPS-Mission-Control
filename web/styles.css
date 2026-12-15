@@ -113,3 +113,10 @@ dialog::backdrop,#shade{background:#282722aa}
  #find{flex-basis:45%}.folio strong{font-size:16px}.stage .badge{grid-column:2;width:fit-content}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+.viewer{position:relative}
+.flight{display:grid;grid-template-columns:minmax(0,3fr) minmax(210px,1fr);align-items:start}
+figure{margin:0}
+figcaption{font:12px/2 var(--mono)}
+.screen:fullscreen{max-height:none;display:grid;place-items:center}
+.screen:fullscreen img{max-height:95vh}
+@media(max-width:840px){.flight{grid-template-columns:1fr}}

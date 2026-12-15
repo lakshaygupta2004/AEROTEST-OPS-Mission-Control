@@ -692,6 +692,7 @@ main.addEventListener("click", async (e) => {
       try{await analyze()}finally{el.disabled=false;el.textContent="Analyze criteria"}
     }
     if (a === "reset") {
+      if ((rows.length || $("#source")?.value) && !confirm("Clear the current criteria and selection? Saved runs will remain.")) return;
       reset();
       render();
     }

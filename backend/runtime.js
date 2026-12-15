@@ -1,4 +1,5 @@
-import { mkdtemp, readFile, readdir, writeFile, rm } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { stat, mkdtemp, readFile, readdir, writeFile, rm } from "node:fs/promises";
 import { promisify } from "node:util";
 import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
@@ -9,7 +10,13 @@ const exec = promisify(execFile);
 let loading;
 async function unpack() {
   const dir = await mkdtemp(path.join(tmpdir(), "mission-jvm-"));
-  await extract({ cwd: dir, file: process.env.VERCEL ? path.join(process.cwd(), "mission.bin") : path.resolve("runtime.tgz"), strict: true });
+  let file = fileURLToPath(new URL(process.env.VERCEL ? "./mission.bin" : "./runtime.tgz", import.meta.url));
+  if (process.env.VERCEL) {
+    for(const candidate of [file, path.resolve("mission.bin"), path.resolve("backend/mission.bin")]) {
+      if ((await stat(candidate).catch(()=>null))?.size > 1000000) {file = candidate; break;}
+    }
+  }
+  await extract({ cwd: dir, file, strict: true });
   return dir;
 }
 async function invoke(payload, signal, consume) {
