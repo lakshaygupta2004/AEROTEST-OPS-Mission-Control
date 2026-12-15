@@ -7,10 +7,13 @@ export async function flight(page, observe, guard, retention = false, verify = a
     await at('label[for="One-Way"]').click();
   if (!(await at('[id="One-Way"]').isChecked()))
     throw Error("Trip type unconfirmed");
-  for (const [field, city, code] of [
+  const airports = [
     ["stationFrom", "Mumbai", "BOM"],
     ["stationTo", "Delhi", "DEL"],
-  ]) {
+  ];
+  const hasAirport = async (field, code) =>
+    (await at("#" + field).inputValue()).includes("(" + code + ")");
+  async function selectAirport(field, city, code) {
     await guard();
     const input = at("#" + field);
     await input.fill("");
@@ -19,10 +22,11 @@ export async function flight(page, observe, guard, retention = false, verify = a
       .filter({ hasText: "(" + code + ")" })
       .first()
       .click();
-    if (!(await input.inputValue()).includes(code))
-      throw Error("Airport not committed");
+    if (!(await hasAirport(field, code)))
+      throw Error("Airport selection did not commit · " + code);
     await observe("Airport confirmed · " + code);
   }
+  for (const airport of airports) await selectAirport(...airport);
   const date = new Date(Date.now() + 7 * 86400000);
   const [day, month, year] = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Kolkata",
@@ -69,6 +73,18 @@ export async function flight(page, observe, guard, retention = false, verify = a
       " · 1 adult · Economy",
   );
   await guard();
+  for (const [field, city, code] of airports) {
+    if (!(await hasAirport(field, code))) {
+      await observe("Airport selection cleared · restoring " + code);
+      await selectAirport(field, city, code);
+    }
+  }
+  for (const [field, , code] of airports) {
+    if (!(await hasAirport(field, code)))
+      throw Error("Airport selection missing before Search · " + code);
+  }
+  if ((await at("#originDate").inputValue()) !== [day, month, year].join("-"))
+    throw Error("Departure date changed before Search");
   await page.locator("button:visible").filter({hasText:/^\s*Search\s*$/i}).click();
   await page.waitForURL((u) => u.pathname === "/onewaytrip", {
     timeout: 22000,
