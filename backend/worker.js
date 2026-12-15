@@ -92,9 +92,33 @@ export async function execute(url, cases, emit, signal, engine = "chromium", ret
     };
     async function observe(message, status) {
       await guard();
-      const frame = (
-        await page.screenshot({ type: "png", timeout: 20000 })
-      ).toString("base64");
+      let frame;
+      try {
+        frame = (await page.screenshot({
+          type: "png",
+          animations: "disabled",
+          timeout: 8000,
+        })).toString("base64");
+      } catch (error) {
+        if (error.name !== "TimeoutError") throw error;
+        await guard();
+        const session = await page.context().newCDPSession(page);
+        let timer;
+        try {
+          const timeout = new Promise((_, reject) => {
+            timer = setTimeout(() => reject(Error("Screenshot unavailable · " + message)), 8000);
+          });
+          const captured = await Promise.race([
+            session.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false }),
+            timeout,
+          ]);
+          frame = captured.data;
+        } finally {
+          clearTimeout(timer);
+          await session.detach().catch(() => {});
+        }
+      }
+      await guard();
       emit({
         id: current.id,
         message,
