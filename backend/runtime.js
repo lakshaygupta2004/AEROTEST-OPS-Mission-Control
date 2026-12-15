@@ -91,7 +91,7 @@ export async function selenium(profile, page, c, signal) {
   if (!Number.isInteger(port) || port < 1)
     throw Error("Browser session unavailable");
   return invoke(
-    { port, url: page.url(), check: c.check, expected: c.expected },
+    { hosted: !!process.env.VERCEL || process.env.MC_DEVTOOLS === "yes", port, url: page.url(), check: c.check, expected: c.expected },
     signal,
     async (cwd) => JSON.parse(await readFile(cwd + "/result.json", "utf8")),
   );

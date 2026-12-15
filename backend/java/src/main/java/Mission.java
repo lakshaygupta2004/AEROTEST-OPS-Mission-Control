@@ -15,8 +15,57 @@ public final class Mission {
     static JsonObject check;
     static String outcome="Blocked", detail="Selenium did not complete";
     static final Gson gson=new Gson();
+    // Vercel shares the isolated page with Selenium through the loopback DevTools endpoint.
+    static void verifyHosted() throws Exception {
+        String local="127.0.0.1:"+check.get("port").getAsInt();
+        String target=check.get("url").getAsString();
+        String type=check.get("check").getAsString();
+        String expected=check.get("expected").getAsString();
+        var origin=java.net.URI.create("http://"+local);
+        try (var client=org.openqa.selenium.remote.http.HttpClient.Factory.createDefault().createClient(origin.toURL())) {
+            var request=new org.openqa.selenium.remote.http.HttpRequest(org.openqa.selenium.remote.http.HttpMethod.GET,"/json/list");
+            var pages=JsonParser.parseString(org.openqa.selenium.remote.http.Contents.string(client.execute(request))).getAsJsonArray();
+            String ws=null;
+            for (var entry:pages) {
+                var tab=entry.getAsJsonObject();
+                if ("page".equals(tab.get("type").getAsString()) && target.equals(tab.get("url").getAsString()))
+                    ws=tab.get("webSocketDebuggerUrl").getAsString();
+            }
+            if(ws==null || !ws.startsWith("ws://"+local+"/devtools/page/")) throw new IllegalStateException("Page unavailable");
+            try(var connection=new org.openqa.selenium.devtools.Connection(client,ws)){
+                var command=new org.openqa.selenium.devtools.Command<Map>("Runtime.evaluate",Map.of(
+                    "expression","[location.href,document.title,document.body?.innerText ?? '']","returnByValue",true),Map.class);
+                long deadline=System.nanoTime()+Duration.ofSeconds(7).toNanos();
+                do {
+                    var response=connection.sendAndWait(null,command,Duration.ofSeconds(3));
+                    var fields=(java.util.List<?>)((Map<?,?>)response.get("result")).get("value");
+                    if(!target.equals(fields.get(0))) throw new IllegalStateException("Page changed");
+                    String text=(String)fields.get(2);
+                    boolean ok=switch(type){
+                        case "load" -> !text.isBlank();
+                        case "title" -> ((String)fields.get(1)).contains(expected);
+                        case "text" -> text.contains(expected);
+                        default -> throw new IllegalArgumentException("Unsupported assertion");
+                    };
+                    if(ok){
+                        outcome="Passed";
+                        detail="Selenium DevTools verified "+type;
+                        return;
+                    }
+                    Thread.sleep(250);
+                } while(System.nanoTime()<deadline);
+                outcome="Failed";
+                detail="Expected "+type+" observation missing";
+                throw new AssertionError(detail);
+            }
+        }
+    }
 
-    @Test public void verifyObservation() {
+    @Test public void verifyObservation() throws Exception {
+        if(check.has("hosted") && check.get("hosted").getAsBoolean()){
+            try{verifyHosted();} catch(Exception e){detail="Selenium DevTools "+e.getClass().getSimpleName(); throw e;}
+            return;
+        }
         ChromeOptions options=new ChromeOptions();
         options.setExperimentalOption("debuggerAddress","127.0.0.1:"+check.get("port").getAsInt());
         ChromeDriverService service=new ChromeDriverService.Builder()
