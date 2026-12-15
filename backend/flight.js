@@ -74,10 +74,13 @@ export async function flight(page, observe, guard) {
     timeout: 22000,
   });
   const card = at("div.right-searchbarbtm:visible")
+    .filter({ hasText: /\(BOM\)/i })
+    .filter({ hasText: /\(DEL\)/i })
     .filter({ hasText: /VIEW PRICES/i })
     .first();
   await card.waitFor({ timeout: 20000 });
   const route = await card.innerText();
+  await observe("Search results displayed");
   if (!/Mumbai|BOM/i.test(route) || !/Delhi|DEL/i.test(route))
     throw Error("Route unconfirmed");
   await observe("Results · matched BOM and DEL");
@@ -105,12 +108,14 @@ export async function flight(page, observe, guard) {
     .filter({ hasText: /^\s*book now\s*$/i })
     .click();
   const popup = at(
-    "[role=dialog]:visible,.modal.show:visible,.modal.in:visible",
+    "[role=dialog]:visible,.modal.show:visible,.modal.in:visible,[class*=login-popup]:visible",
   )
     .filter({ hasText: /login/i })
     .filter({ has: at("input[type=password]") })
     .first();
   await popup.waitFor();
+  await popup.locator("input[placeholder='Enter User ID']:visible").waitFor();
+  if (!(await popup.getByRole("button",{name:"Login",exact:true}).isEnabled())) throw Error("Login unavailable");
   const inputs = popup.locator(
     "input:visible:not([type=checkbox]):not([type=radio])",
   );

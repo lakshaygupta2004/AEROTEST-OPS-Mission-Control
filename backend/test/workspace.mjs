@@ -123,9 +123,18 @@ try {
     await page.getByText("Paired", { exact: true }).waitFor();
     await page.goto(base + "/#1");
     await page.locator("#url").fill("https://www.air.irctc.co.in/");
-    await page.locator("#source").fill('P0 S1 Display "One Way"');
+    await page.locator("#source").fill(process.env.LIVE_AIR === "yes" ? "P0 S1 Page loads and BOM to DEL fare opens a blank login dialog" : 'P0 S1 Display "One Way"');
     await click("[data-action=analyze]");
+    if (process.env.LIVE_AIR === "yes") {
+      process.env.AEROTEST_LIVE_SEARCH_ENABLED = "true";
+      process.env.AEROTEST_LIVE_LOGIN_POPUP_ENABLED = "true";
+      await click('nav a[href="#3"]');
+      await page.selectOption("[data-field=check]", "flight");
+      await page.check("[data-field=selected]");
+    }
     await click('nav a[href="#5"]');
+    if (process.env.LIVE_AIR === "yes") await page.check("#prebook");
+    await page.check("#native");
     await click("#approve");
     await click("[data-action=execute]");
     await page.waitForFunction(
@@ -139,7 +148,7 @@ try {
     console.log(await page.locator("#terminal").innerText());
     await page.locator("#screen img").waitFor();
     await click('nav a[href="#6"]');
-    await page.locator("img").waitFor();
+    await page.locator("main img").first().waitFor();
     const wait = page.waitForEvent("download");
     await click("[data-action=zip]");
     await (await wait).saveAs("/tmp/mission-live.zip");
