@@ -9,7 +9,7 @@ const exec = promisify(execFile);
 let loading;
 async function unpack() {
   const dir = await mkdtemp(path.join(tmpdir(), "mission-jvm-"));
-  await extract({ cwd: dir, file: path.resolve("runtime.tgz"), strict: true });
+  await extract({ cwd: dir, file: path.resolve(process.env.VERCEL ? "node_modules/@sparticuz/chromium/bin/mission.tgz" : "runtime.tgz"), strict: true });
   return dir;
 }
 async function invoke(payload, signal, consume) {

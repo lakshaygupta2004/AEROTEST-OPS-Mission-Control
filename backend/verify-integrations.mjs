@@ -70,3 +70,17 @@ if (env.VERCEL_ENV === "production" && env.MC_VERIFY_INTEGRATIONS === "once") {
     );
   }
 }
+
+if(env.VERCEL_ENV==="production" && env.MC_VERIFY_INTEGRATIONS==="issues"){
+ const base=new URL(env.JIRA_URL)
+ if(base.protocol==="https:" && base.hostname.endsWith(".atlassian.net")){
+ for (const key of (env.MC_ISSUES||'').split(',').slice(0,7)){
+ if(!/^[A-Z][A-Z0-9_]*-[1-9]\d*$/.test(key)||key.split('-')[0]!==env.JIRA_PROJECT_KEY)continue
+ try{
+ const res=await fetch(base.origin+'/rest/api/3/issue/'+key+'?fields=summary,description,priority',{redirect:'error',signal:AbortSignal.timeout(8000),headers:{Authorization:'Basic '+Buffer.from(env.JIRA_EMAIL.trim()+':'+env.JIRA_API_TOKEN.trim()).toString('base64')}})
+ const data=res.ok?await res.json():null
+ console.log(key+' verification '+(data?.key===key&&data?.fields?.summary?'PASS':'HTTP '+res.status))
+ }catch{console.log(key+' verification unavailable')}
+ }
+ }
+}

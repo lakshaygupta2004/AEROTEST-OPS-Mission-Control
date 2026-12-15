@@ -1,11 +1,11 @@
 {
   "framework": null,
-  "buildCommand": "npm run build && node verify-integrations.mjs && bash build-runtime.sh",
-  "installCommand": "npm ci",
+  "buildCommand": "npm run build && node verify-integrations.mjs",
+  "installCommand": "npm ci && bash build-runtime.sh",
   "functions": {
     "api/control.js": {
       "maxDuration": 180,
-      "includeFiles": "{runtime.tgz,node_modules/@sparticuz/chromium/bin/**}"
+      "includeFiles": "node_modules/@sparticuz/chromium/bin/**"
     }
   },
   "rewrites": [
