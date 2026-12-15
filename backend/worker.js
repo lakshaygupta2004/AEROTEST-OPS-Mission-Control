@@ -31,10 +31,10 @@ export async function execute(url, cases, emit, signal, engine = "chromium", ret
       timeout: 25000,
     });
     signal.throwIfAborted();
-    timer = setTimeout(stop, 90000);
+    timer = setTimeout(stop, 136000);
     const ctx = browser;
     page = ctx.pages()[0] || (await ctx.newPage());
-    page.setDefaultTimeout(9000);
+    page.setDefaultTimeout(url.origin === air ? 22000 : 9000);
     await ctx.routeWebSocket("**/*", (ws) => ws.close());
     await ctx.route("**/*", async (route) => {
       const req = route.request(),
@@ -93,7 +93,7 @@ export async function execute(url, cases, emit, signal, engine = "chromium", ret
     async function observe(message, status) {
       await guard();
       const frame = (
-        await page.screenshot({ type: "png", timeout: 5000 })
+        await page.screenshot({ type: "png", timeout: 20000 })
       ).toString("base64");
       emit({
         id: current.id,
@@ -166,7 +166,7 @@ export async function execute(url, cases, emit, signal, engine = "chromium", ret
     if (!signal.aborted) {
       const message =
         e.name === "TimeoutError"
-          ? "Browser step timed out"
+          ? "Browser step timed out · " + (e.message.split(":")[0].match(/^[a-zA-Z.]+$/)?.[0] || "observation")
           : String(e.message)
               .split("\n")[0]
               .slice(0, 140)
