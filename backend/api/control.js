@@ -229,10 +229,10 @@ export default async function handler(req, res) {
           return evidenceRow(body.runId,r.id,r.status,path,png);
         });
         try {
-          const records=rows.length ? await persist(rows) : [];
+          const {records,engine:databaseEngine}=rows.length ? await persist(rows) : {records:[],engine:"No eligible frame"};
           const verified=records.length===body.cases.length;
-          emit({message:"MySQL · "+records.length+" / "+body.cases.length+" records verified",
-            mysql:{status:verified?"Verified":"Incomplete",records}});
+          emit({message:"MySQL · "+records.length+" / "+body.cases.length+" records verified · "+databaseEngine,
+            mysql:{engine:databaseEngine,status:verified?"Verified":"Incomplete",records}});
         } catch {
           emit({message:"MySQL readback unverified. Check the database connection, TLS and table permissions.",
             mysql:{status:"Unverified",records:[]}});

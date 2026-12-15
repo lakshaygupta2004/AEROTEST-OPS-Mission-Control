@@ -33,6 +33,11 @@ async function ensureTable(db) {
   catch(e){if(e.code!=="ER_NO_SUCH_TABLE")throw e;await db.query({sql:ddl,timeout:5000});}
 }
 
+async function engine(db) {
+  const [rows] = await db.query({sql:"SELECT VERSION() AS version",timeout:4000});
+  return /tidb/i.test(rows[0].version) ? "TiDB Cloud (MySQL-compatible)" : "MySQL protocol";
+}
+
 export async function probe(env=process.env) {
   const config=settings(env);
   if(!config) return "missing configuration";
@@ -40,7 +45,7 @@ export async function probe(env=process.env) {
   try {
     await ensureTable(db);
     await db.query({sql:`SELECT execution_id,run_id,dataset,browser,status,screenshot_path,screenshot_sha256,reviewer FROM ${table} LIMIT 0`,timeout:4000});
-    return "TLS and table access verified";
+    return (await engine(db)) + " · TLS and table access verified";
   } finally {db.destroy();}
 }
 
@@ -64,7 +69,7 @@ export async function persist(rows, env=process.env) {
       if(found.length!==1 || keys.some(k=>found[0][k]!==row[k]))throw Error("Readback mismatch");
       verified.push(found[0]);
     }
-    return verified;
+    return {engine:await engine(db),records:verified};
   } catch(err) {
     await db.rollback().catch(()=>{});
     throw err;
