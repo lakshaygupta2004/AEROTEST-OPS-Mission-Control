@@ -27,4 +27,4 @@ cp -r java/target/{classes,dependency} "$runtime"
 jlink --add-modules java.se,jdk.unsupported,jdk.crypto.ec,jdk.charsets,jdk.zipfs,jdk.management,jdk.naming.dns --no-header-files --no-man-pages --strip-debug --output "$runtime/jre"
 tar czf "$root/runtime.tgz" -C "$runtime" .
 du -h "$root/runtime.tgz"
-cp "$root/runtime.tgz" "$root/node_modules/@sparticuz/chromium/bin/mission.tgz"
+cp "$root/runtime.tgz" "$root/mission.bin"

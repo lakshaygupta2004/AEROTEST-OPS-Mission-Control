@@ -1,71 +1,40 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="api" content="__BACKEND_URL__" />
-    <title>Aerotest Ops · Mission Control</title>
-    <link rel="stylesheet" href="./styles.css" />
-    <script type="module" src="./app.js"></script>
-  </head>
-  <body>
-    <a class="skip" href="#main">Skip to workspace</a>
-    <div class="shell">
-      <aside>
-        <a href="#home" class="brand"
-          ><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
-            <path d="M3 32 20 4l17 28-17-9z" fill="#65e8ed" />
-            <path d="M20 13v10l17 9z" fill="#168998" /></svg
-          >Aerotest <i>OPS</i></a
-        >
-        <nav aria-label="Workspace" id="nav"></nav>
-        <div class="sidefoot">
-          <small>WORKSPACE</small><a href="#settings">Device & integrations</a
-          ><a href="#history">Run history</a
-          ><a
-            href="https://github.com/lakshaygupta2004/AEROTEST-OPS-Mission-Control"
-            >GitHub source ↗</a
-          >
-        </div>
-      </aside>
-      <div class="desk">
-        <header>
-          <span id="crumb">Mission Control</span><span class="space"></span
-          ><span id="service" role="status">Connecting…</span
-          ><label
-            >Mode
-            <select id="mode">
-              <option>Rules</option>
-              <option>Hybrid</option>
-              <option>AI</option>
-            </select></label
-          ><button id="assistant">✦ Ask Aero</button>
-        </header>
-        <main id="main" tabindex="-1"></main>
-        <footer>
-          IRCTC Air · KEY7 fare-selection retention remains unverified. External
-          tests require permission. No booking or payment.
-        </footer>
-      </div>
-    </div>
-    <dialog id="chat">
-      <div class="row">
-        <h2>Aero assistant</h2>
-        <button id="close">Close</button>
-      </div>
-      <div id="messages" aria-live="polite">
-        Ask about an agent, priority, critical cases, logs or reports.
-      </div>
-      <form id="question">
-        <input
-          autocomplete="off"
-          aria-label="Question"
-          placeholder="What did Agent 5 observe?"
-          required
-          maxlength="500"
-        /><button class="primary">Ask</button>
-      </form>
-    </dialog>
-    <div id="toast" role="status" hidden></div>
-  </body>
-</html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="api" content="__BACKEND_URL__">
+<title>Aerotest Ops · Mission Control</title>
+<link rel="stylesheet" href="./styles.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to workspace</a>
+<div class="shell">
+<div id="shade" hidden></div>
+<aside id="sidebar" aria-label="Fieldbook navigation">
+<div class="mast"><a href="#home" class="brand"><b>AO</b><span>Aerotest Ops<small>Engineering fieldbook</small></span></a><button id="dismiss" aria-label="Close navigation">×</button></div>
+<nav aria-label="Workspace" id="nav"></nav>
+<div class="sidefoot">
+<small>Workspace</small>
+<a href="#history">Run history</a>
+<a href="#settings">Device & integrations</a>
+<a href="https://github.com/lakshaygupta2004/AEROTEST-OPS-Mission-Control">GitHub source ↗</a>
+</div>
+<div class="environment"><small>Environment</small><span id="service" role="status">Checking API…</span><span id="paired">Device check pending</span></div>
+</aside>
+<div class="desk">
+<header>
+<button id="menu" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+<div class="folio"><small>Fieldbook / <span id="folio">00</span></small><strong id="crumb">Mission Control</strong></div>
+<form id="find" role="search"><label for="query" class="sr">Search this page</label><input id="query" type="search" placeholder="Search this page…" maxlength="100"><button aria-label="Find next result">⌕</button></form>
+<span id="env" class="badge"></span>
+<label class="mode">Mode <select id="mode"><option>Rules</option><option>Hybrid</option><option>AI</option></select></label>
+<button id="assistant" class="primary">Ask Aero</button>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer><strong>Aerotest Ops · Fieldbook</strong> <span>History stays in this browser. Authorized tests only.</span><br>IRCTC Air · KEY7 fare-selection retention remains unverified. No booking or payment.</footer>
+</div></div>
+<dialog id="chat" aria-labelledby="chat-title"><div class="row"><h2 id="chat-title">Aero assistant</h2><button id="close">Close</button></div><div id="messages" aria-live="polite">Ask about a stage, critical cases, logs or reports.</div><form id="question"><label class="sr" for="ask">Question</label><input id="ask" autocomplete="off" placeholder="What did Agent 5 observe?" required maxlength="500"><button class="primary">Ask</button></form></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

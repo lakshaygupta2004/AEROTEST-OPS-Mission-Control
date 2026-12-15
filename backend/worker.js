@@ -39,11 +39,14 @@ export async function execute(url, cases, emit, signal, engine = "chromium") {
     await ctx.route("**/*", async (route) => {
       const req = route.request(),
         u = new URL(req.url());
+      const fareQuery = url.origin === air && cases.some(c => c.check === "flight") &&
+        req.method() === "POST" && !req.isNavigationRequest() &&
+        ["/airstqcNewUserTwo/air/search", "/airstqcNewUserTwo/air/lowfare"].includes(u.pathname);
       if (
         u.origin !== url.origin ||
         u.username ||
         u.password ||
-        !["GET", "HEAD"].includes(req.method()) ||
+        (!fareQuery && !["GET", "HEAD"].includes(req.method())) ||
         (u.origin === air &&
           req.isNavigationRequest() &&
           !["/", "/onewaytrip"].includes(u.pathname))
@@ -53,6 +56,7 @@ export async function execute(url, cases, emit, signal, engine = "chromium") {
         try {
           const r = await fetch(u, {
             method: req.method(),
+            ...(fareQuery ? {body: req.postDataBuffer(), headers: req.headers()} : {}),
             redirect: "manual",
             signal: AbortSignal.timeout(20000),
           });

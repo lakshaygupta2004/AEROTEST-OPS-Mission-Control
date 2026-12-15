@@ -49,8 +49,9 @@ const b = await chromium.launch({
   ),
 });
 try {
-  const page = await b.newPage({ viewport: { width: 1440, height: 920 } });
+  const page = await b.newPage({ viewport: { width: 1366, height: 920 } });
   const errors = [];
+  page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
 
   page.on("pageerror", (e) => {
     errors.push(e.message);
@@ -71,8 +72,19 @@ try {
   await click("#question button");
   assert.match(await page.locator("#messages").innerText(), /1 matching/);
   await click("#close");
-  for (const width of [1440, 820, 390]) {
+  for (const width of [1366, 768, 390]) {
     await page.setViewportSize({ width, height: 840 });
+    if(width <= 960){
+      await click("#menu");
+      await page.keyboard.press("Escape");
+      assert.equal(await page.evaluate(()=>document.activeElement.id),"menu");
+      await click("#menu");
+    }
+    await click("nav a[href=\"#1\"]");
+    await page.fill("#issue","invalid");
+    assert.ok(await page.locator("#issue:invalid").count());
+    await page.fill("#issue","KEY-1");
+    assert.ok(await page.locator("#issue:valid").count()); 
     for (const n of ["home", 1, 2, 3, 4, 5, 6, "settings", "history"]) {
       await page.goto(base + "/#" + n);
       await page.waitForFunction(
@@ -87,11 +99,18 @@ try {
         true,
         "overflow " + n + " " + width,
       );
+      if(process.env.SHOT && n==="home") await page.screenshot({path:"/tmp/page"+width+".png"});
+      if(n===4){
+        await click("details summary");
+        await page.fill(".codefind","import");
+        await page.waitForSelector(".line.match");
+      }
     }
   }
   console.log(
     "Navigation, chatbot and filters passed at desktop, tablet and mobile widths",
   );
+  await page.setViewportSize({width:1366,height:840});
   if (process.env.LIVE_HOME === "yes") {
     await page.goto(base + "/#settings");
     await page.waitForSelector(".box code");

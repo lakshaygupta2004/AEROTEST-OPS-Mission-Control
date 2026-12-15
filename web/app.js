@@ -71,49 +71,85 @@ function toast(s) {
   $("#toast").textContent = s;
   timeout = setTimeout(() => ($("#toast").hidden = true), 5500);
 }
-$("#nav").innerHTML =
-  '<a href="#home"><b>◫</b> Overview</a><small>AGENT PIPELINE</small>' +
-  labels.map((l, i) => `<a href="#${i + 1}"><b>0${i + 1}</b>${l}</a>`).join("");
-function radar() {
-  return `<svg viewBox="0 0 520 360" aria-hidden="true"><defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#356576" stroke-width=".5"/></pattern></defs><rect width="100%" height="100%" fill="url(#grid)"/><g fill="none" stroke="#376476">${[60, 106, 152, 198].map((r) => '<circle cx="290" cy="185" r="' + r + '"/>').join("")}<path d="M0 185H520M290 0V360M120 355 460 15M120 15 460 355" stroke-dasharray="4 6"/><path d="M38 292 120 244 192 244 290 146 372 146 460 58" stroke="#67e3e6" stroke-width="2"/>${[
-    [38, 292],
-    [120, 244],
-    [192, 244],
-    [290, 146],
-    [372, 146],
-    [460, 58],
-  ]
-    .map(
-      ([x, y], i) =>
-        `<circle cx="${x}" cy="${y}" r="7" fill="#123746" stroke="#67e3e6" stroke-width="2"/><text x="${x - 10}" y="${y + 29}" fill="#ace9ec" stroke="none" font-family="monospace" font-size="13">0${i + 1}</text>`,
-    )
-    .join(
-      "",
-    )}<path d="m332 78 7 23 26 10v5l-27-4-2 15 8 5v3h-23v-3l8-5-2-15-27 4v-5l26-10z" transform="rotate(45 332 110)" fill="#edfcff" stroke="none"/></g></svg>`;
+const paths=[
+'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+'M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h6',
+'M4 4h6v6H4z M14 14h6v6h-6z M7 10v7h7 M15 5h4v4 M19 5l-6 6',
+'M4 6l2 2 4-4 M12 6h9 M4 13l2 2 4-4 M12 13h9 M4 20h17',
+'M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 3l-4 18',
+'M4 3h16v18H4z M10 8l6 4-6 4z',
+'M4 3v17h17 M8 16v-5 M13 16V5 M18 16V9',
+'M3 5v5h5 M3 10a9 9 0 1 1 1 7 M12 7v6l4 2',
+'M3 6h4m4 0h10 M3 18h10m4 0h4 M7 3h4v6H7z M13 15h4v6h-4z',
+'M13 3h8v8 M21 3L10 14 M10 5H4v15h15v-6']
+const icon=i=>`<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" fill="none"><path d="${paths[i]}"/></svg>`
+const descriptions=['Bring in a Jira story or enter acceptance criteria.','Trace each scenario to the line that defines it.','Choose assertions, priority and potential impact.','Review the selected scope and inspect the Java source.','Approve the checks and watch browser observations.','Inspect outcomes, screenshots and verified downloads.']
+$("#nav").innerHTML='<small>Field notes</small><a href="#home">Overview</a><small>Testing workflow</small>'+labels.map((l,i)=>`<a href="#${i+1}">${l}<b>0${i+1}</b></a>`).join('')
+document.querySelectorAll('nav a,.sidefoot a').forEach((a,i)=>a.insertAdjacentHTML('afterbegin',icon(i)))
+const compact=matchMedia('(max-width: 960px)')
+const side=$('#sidebar'),desk=$('.desk')
+function drawer(open=false,restore=false){
+ side.inert=compact.matches&&!open
+ side.classList.toggle('open',open)
+ desk.inert=open
+ $('#shade').hidden=!open
+ $('#menu').setAttribute('aria-expanded',String(open))
+ document.body.classList.toggle('locked',open)
+ if(open)$('#dismiss').focus()
+ if(restore)$('#menu').focus()
 }
-function home() {
-  return (
-    `<section class="hero">${radar()}<span class="tag">Aerotest Ops &nbsp; / &nbsp; Mission Control</span><h1>From criteria<br>to <em>evidence.</em></h1><p>Turn a Jira story into browser checks. Review the scope, watch each step and inspect the results.</p><div class="tools">${link("Start a run →", 1, "btn primary")}${btn("Check this site", "self")}</div></section>` +
-    stats([
-      ["REQUIREMENTS", rows.length],
-      ["IN SCOPE", plan().length],
-      ["OBSERVED", run?.rows.filter((c) => c.status).length || 0],
-      ["SCREENSHOTS", run?.events.filter((e) => e.frame).length || 0],
-    ]) +
-    '<div class="row"><h2>Agent pipeline</h2><small>06 STAGES</small></div><div class="stages">' +
-    labels
-      .map(
-        (l, i) =>
-          `<a class="stage" href="#${i + 1}"><span class="tag">0${i + 1} ↗</span><h2>${l}</h2><p>${["Connect Jira or write acceptance criteria.", "Trace behavior to the original story.", "Set assertions, priority and potential impact.", "Review selected checks and export Java.", "Watch Chromium and the event terminal.", "Inspect screenshots and export evidence."][i]}</p></a>`,
-      )
-      .join("") +
-    "</div>"
-  );
+drawer()
+compact.onchange=()=>drawer()
+$('#menu').onclick=()=>drawer(true)
+$('#dismiss').onclick=$('#shade').onclick=()=>drawer(false,true)
+side.addEventListener('click',e=>{if(compact.matches&&e.target.closest('a'))drawer(false,true)})
+document.addEventListener('keydown',e=>{
+ if(!side.classList.contains('open'))return
+ if(e.key==='Escape'){drawer(false,true);return}
+ if(e.key!=='Tab')return
+ const focusable=[...side.querySelectorAll('a,button')]
+ if(e.shiftKey&&document.activeElement===focusable[0]){e.preventDefault();focusable.at(-1).focus()}
+ else if(!e.shiftKey&&document.activeElement===focusable.at(-1)){e.preventDefault();focusable[0].focus()}
+})
+$('.skip').onclick=e=>{e.preventDefault();main.focus();main.scrollIntoView()}
+$('#env').textContent=location.hostname==='127.0.0.1'||location.hostname==='localhost'?'Local':'Hosted'
+let hit=-1
+$('#query').oninput=()=>hit=-1
+$('#find').onsubmit=e=>{
+ e.preventDefault()
+ const q=$('#query').value.trim().toLowerCase()
+ const choices=[...main.querySelectorAll('h1,h2,h3,tr,.stage,p,summary,.line,.stat')].filter(n=>q&&n.textContent.toLowerCase().includes(q))
+ main.querySelectorAll('.found').forEach(x=>x.classList.remove('found'))
+ if(!choices.length)return toast('No matches on this page.')
+ hit=(hit+1)%choices.length
+ const node=choices[hit];node.closest('details')?.setAttribute('open','')
+ node.classList.add('found');node.scrollIntoView({block:'center'});toast((hit+1)+' of '+choices.length)
+}
+function heading(tag,title,description,actions=''){
+ return `<section class="hero"><div><span class="tag">${tag}</span><h1>${title}</h1><p>${description}</p></div>${actions}</section>`
+}
+function pipeline(){
+ return '<ol class="progress" aria-label="Workflow stages">'+labels.map((l,i)=>`<li><a href="#${i+1}" ${stage===String(i+1)?'aria-current="step"':''}><b>0${i+1}</b>${l}</a></li>`).join('')+'</ol>'
+}
+function home(){
+ const observed=run?.rows.filter(c=>['Passed','Failed'].includes(c.status)).length||0
+ const summary=[rows.length+' lines',rows.length+' scenarios',plan().length+' selected',plan().length?'Review':'Pending',busy?'Running':run?'Recorded':'Pending',run?'View report':'Pending']
+ return heading('Quality engineering / Overview','Mission Control','Plan browser checks, review the scope and follow each result back to its source.',link('＋ New run',1,'btn primary'))+
+ `<div class="notice"><b aria-hidden="true">i</b><span>${operator?'Device paired. Review the target and selected cases before starting a run.':'Public checks run on this workspace. Pair a device to use Jira and approved external sites.'}</span>${link(operator?'Settings':'Pair device','settings','plain')}</div>`+
+ stats([['Requirements',rows.length],['Selected checks',plan().length],['Assertions observed',observed],['Screenshots',run?.events.filter(e=>e.frame).length||0]])+
+ `<div class="ledger"><section class="box"><div class="row"><h2>Workflow register</h2><small>06 stages</small></div>${labels.map((l,i)=>`<a class="stage" href="#${i+1}"><b>0${i+1}</b><span><strong>${l}</strong><span>${descriptions[i]}</span></span><span class="badge">${summary[i]}</span><i aria-hidden="true">→</i></a>`).join('')}</section>
+ <div><section class="box record"><div class="row"><small>Current entry</small>${icon(1)}</div><h2>${escape(issue||run?.id|| (rows.length?'Manual criteria':'No active run'))}</h2>
+ <dl><dt>Source</dt><dd>${issue?'Jira':rows.length?'Manual':'Unassigned'}</dd><dt>Processing</dt><dd>${escape(mode())}</dd><dt>Execution</dt><dd>${busy?'Running':run?'Recorded':'Not started'}</dd></dl>
+ ${btn('Check this site →','self')}</section>
+ <section class="box"><small>Field note / 01</small><h2>Choose your scope</h2><p>Filter by priority and impact, then apply your selection to the workflow. Unmapped cases stay in review.</p>${link('Review test cases →',3,'plain')}</section></div></div>`
+}
+function viewer(code){
+ return '<label>Find a line<input type="search" class="codefind" placeholder="Search source"></label><small role="status" class="linecount"></small><pre tabindex="0" class="viewer">'+code.split('\n').map((l,i)=>'<span class="line"><b aria-hidden="true">'+(i+1)+'</b>'+escape(l)+'</span>').join('')+'</pre>'
 }
 function intake() {
   return `<div class="split">${tile(
     "Source",
-    `<form id="jira"><input id="issue" aria-label="Jira issue key" value="${escape(issue)}" placeholder="Jira issue · KEY-25" required pattern="[A-Za-z][A-Za-z0-9_]*-[1-9][0-9]*"><button>Fetch Jira</button></form>
+    `<label for="issue">Jira issue key</label><form id="jira"><input id="issue" aria-label="Jira issue key" value="${escape(issue)}" placeholder="Enter issue key" required pattern="[A-Za-z][A-Za-z0-9_]*-[1-9][0-9]*" title="Enter a project key followed by a hyphen and issue number"><button>Fetch Jira</button></form>
  <label>Authorized website URL<input type="url" id="url" value="${escape(url)}"></label>
  <label>Acceptance criteria · one per line<textarea id="source" maxlength="12000" placeholder='P0 S1 Page loads&#10;P1 S2 Show "Search"'>${escape(source)}</textarea></label>
  <div class="tools">${btn("Analyze criteria", "analyze", "primary")}${btn("Clear", "reset")}</div>`,
@@ -139,7 +175,7 @@ function filterbar() {
   );
 }
 function table(data, edit = false) {
-  return `<div class="scroll"><table><thead><tr><th>Case</th><th>Source / observation</th><th>Priority</th><th>Impact</th><th>Result</th></tr></thead><tbody>${data
+  return `<div class="scroll" tabindex="0" role="region" aria-label="Case register"><table><thead><tr><th>Case</th><th>Source / observation</th><th>Priority</th><th>Impact</th><th>Result</th></tr></thead><tbody>${data
     .map((c) => {
       const select = (k, vs) =>
         `<select aria-label="${k} ${c.id}" data-id="${c.id}" data-field="${k}">${options(vs, c[k])}</select>`;
@@ -147,7 +183,7 @@ function table(data, edit = false) {
  ${stage === "2" ? `<small>${c.id} → TS-${c.id} → TC-${c.id}</small><p>${c.kind} · Verify ${escape(c.requirement || c.source)}</p>` : ""}
  ${edit ? `<label>Assertion ${select("check", ["manual", "load", "title", "text", ...(url === "https://www.air.irctc.co.in/" ? ["flight"] : [])])}</label>${["text", "title"].includes(c.check) ? `<input aria-label="Expected ${c.id}" data-field="expected" data-id="${c.id}" value="${escape(c.expected)}" maxlength="240">` : ""}` : ""}
  <small>${eligible(c) ? escape(c.check + " " + c.expected) : "Manual review"} · ${c.kind}</small><p>${escape(c.reason)}</p></td>
- <td>${edit ? select("priority", levels) : c.priority}</td><td>${edit ? select("severity", impacts) : c.severity}</td><td class="${c.status || ""}">${c.status || "Unexecuted"}</td></tr>`;
+ <td>${edit ? select("priority", levels) : c.priority}</td><td>${edit ? select("severity", impacts) : c.severity}</td><td ><span class="badge ${c.status||""}">${c.status || "Unexecuted"}</span></td></tr>`;
     })
     .join("")}</tbody></table></div>`;
 }
@@ -165,7 +201,7 @@ function review() {
     ]) +
     tile(
       "Execution scope",
-      `<code>${escape(url)}</code><p>Choose Chromium or Java 21 Selenium on the execution screen. The worker runs a fixed TestNG harness using your approved assertions. Flight inspection uses the controlled browser workflow only.</p>${table(checks)}<details><summary>Java 21 · Selenium / TestNG</summary><pre>${escape(javaSource(url, checks))}</pre>${btn("Download MissionTest.java", "java")}</details>`,
+      `<code>${escape(url)}</code><p>Choose Chromium or Java 21 Selenium on the execution screen. The worker runs a fixed TestNG harness using your approved assertions. Flight inspection uses the controlled browser workflow only.</p>${table(checks)}<details><summary>Java 21 · Selenium / TestNG</summary>${viewer(javaSource(url, checks))}${btn("Download MissionTest.java", "java")}</details>`,
     )
   );
 }
@@ -186,7 +222,7 @@ function execution() {
     } ${link("Open reports →", 6)}</div>
  <div class="flight"><section class="box"><div class="row"><h2>Browser · Chromium</h2>${btn("Fullscreen", "full")}</div><p id="location">${escape(last?.url || run?.url || "No session")}</p><div class="screen" id="screen">${last ? `<img alt="Last captured browser state" src="data:image/png;base64,${last.frame}">` : "Waiting for the first browser observation"}</div><small>Captured step frames · ${escape(run?.id || "No run")}</small></section>
  ${tile("Execution plan", '<div id="plan">' + stepList() + "</div>")}</div>
- ${tile("Terminal · event stream", '<pre role="log" id="terminal">' + escape(active.map(log).join("\n") || "No execution events yet.") + "</pre>" + btn("Download log", "log"))}`
+ ${tile(busy?"Terminal · live events":"Terminal · recorded events", '<pre role="log" id="terminal">' + escape(active.map(log).join("\n") || "No execution events yet.") + "</pre>" + btn("Download log", "log"))}`
   );
 }
 const stepList = () =>
@@ -289,20 +325,22 @@ function reports() {
 }
 async function render() {
   stage = location.hash.slice(1) || "home";
+  if(!["home","settings","history","1","2","3","4","5","6"].includes(stage))stage="home";
   if (busy && stage !== "5") {
     location.hash = "5";
     return;
   }
   const title = titles[stage] || labels[Number(stage) - 1] || titles.home;
   $("#crumb").textContent = title;
-  document.querySelectorAll("aside a").forEach((a) => {
+  $("#folio").textContent = String(+stage||0).padStart(2,'0')
+  hit=-1
+  $('#query').value=''
+  document.title='Aerotest Ops · '+title
+  document.querySelectorAll("nav a,.sidefoot a").forEach((a) => {
     if (a.hash === "#" + stage) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
-  let html =
-    stage === "home"
-      ? home()
-      : `<span class="tag">${labels.includes(title) ? "Agent 0" + stage + " / " + method : "Mission Control"}</span><h1>${title}</h1>`;
+  let html=stage==='home'?home():heading(labels.includes(title)?'Agent 0'+stage+' / '+method:'Workspace',title,descriptions[+stage-1]||(stage==='settings'?'Check this browser and its integration access.':'Review results saved on this device.'))+(labels.includes(title)?pipeline():'')
   if (notice && stage !== "home")
     html += '<div class="note">' + escape(notice) + "</div>";
   if (stage === "1") html += intake();
@@ -378,6 +416,16 @@ async function render() {
     );
   }
   main.innerHTML = html;
+  if(stage==='6'&&run){
+    const shots=run.events.filter(e=>e.frame)
+    if(shots.length>1)main.insertAdjacentHTML('beforeend',tile('Before / after · first and last frames','<div class="grid">'+[shots[0],shots.at(-1)].map((e,i)=>'<figure><figcaption>'+(i?'After':'Before')+' · '+escape(e.id)+' · '+escape(e.at)+'</figcaption><img alt="'+(i?'Last':'First')+' captured frame" src="data:image/png;base64,'+e.frame+'"></figure>').join('')+'</div>'))
+  }
+  for(const field of main.querySelectorAll('.codefind'))field.oninput=()=>{
+    const q=field.value.trim().toLowerCase(), lines=[...field.closest('details').querySelectorAll('.line')]
+    const matches=lines.filter(l=>{const match=q&&l.textContent.toLowerCase().includes(q);l.classList.toggle('match',!!match);return match})
+    field.closest('details').querySelector('.linecount').textContent=q?matches.length+' matching lines':''
+    if(matches.length)matches[0].parentElement.scrollTop=matches[0].offsetTop
+  }
 }
 function go(n) {
   if (stage === String(n)) render();
@@ -566,6 +614,7 @@ async function execute() {
 async function pair() {
   const state = await call({ action: "session" });
   operator = state.operator;
+  $('#paired').textContent=operator?'Device paired':'Public access';
   integrations = state.integrations || {};
   if (stage === "settings") await render();
 }
@@ -600,7 +649,8 @@ main.addEventListener("change", (e) => {
 });
 main.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const key = $("#issue").value.toUpperCase();
+  const key = $("#issue").value.trim().toUpperCase();
+  const submit=e.target.querySelector("button");submit.disabled=true;submit.textContent="Fetching…"
   try {
     const result = await call({ action: "jira", key });
     reset();
@@ -611,7 +661,7 @@ main.addEventListener("submit", async (e) => {
     await render();
   } catch (err) {
     toast(err.message);
-  }
+  } finally {submit.disabled=false;submit.textContent="Fetch Jira"}
 });
 main.addEventListener("click", async (e) => {
   const el = e.target.closest("button");
@@ -637,7 +687,10 @@ main.addEventListener("click", async (e) => {
       rows = extract(source);
       go(1);
     }
-    if (a === "analyze") await analyze();
+    if (a === "analyze") {
+      el.disabled=true; el.textContent="Analyzing…"
+      try{await analyze()}finally{el.disabled=false;el.textContent="Analyze criteria"}
+    }
     if (a === "reset") {
       reset();
       render();

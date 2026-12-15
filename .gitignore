@@ -47,3 +47,4 @@ handover/
 /backend/java/target/
 /backend/runtime.tgz
 /backend/.runtime/
+/backend/mission.bin

@@ -69,7 +69,7 @@ export async function flight(page, observe, guard) {
       " · 1 adult · Economy",
   );
   await guard();
-  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.locator("button:visible").filter({hasText:/^\s*Search\s*$/i}).click();
   await page.waitForURL((u) => u.pathname === "/onewaytrip", {
     timeout: 22000,
   });

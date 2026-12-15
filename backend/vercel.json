@@ -5,7 +5,7 @@
   "functions": {
     "api/control.js": {
       "maxDuration": 180,
-      "includeFiles": "node_modules/@sparticuz/chromium/bin/**"
+      "includeFiles": "{mission.bin,node_modules/@sparticuz/chromium/bin/**}"
     }
   },
   "rewrites": [
