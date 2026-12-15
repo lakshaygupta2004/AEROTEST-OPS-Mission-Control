@@ -380,6 +380,7 @@ async function render() {
                   "</p>",
               )
               .join("")
+              + btn("Check MySQL connection", "database") + '<p id="db-result" role="status"></p>'
           : "Pair this browser to inspect server configuration.",
       ) +
       tile(
@@ -717,6 +718,14 @@ main.addEventListener("click", async (e) => {
     if (a === "failed") {
       view = { status: ["Failed"] };
       render();
+    }
+    if (a === "database") {
+      const out = $("#db-result");
+      el.disabled = true;
+      out.textContent = "Checking MySQL…";
+      try { out.textContent = (await call({action:"database"})).message; }
+      catch { out.textContent = "Connection check unavailable. Check device pairing and retry."; }
+      finally { el.disabled = false; }
     }
     if (a === "java") download("MissionTest.java", javaSource(url, plan()));
     if (a === "execute") await execute();

@@ -1,4 +1,4 @@
-import {settings, persist, evidenceRow} from "../evidence.js";
+import {diagnose, settings, persist, evidenceRow} from "../evidence.js";
 import {randomUUID} from "node:crypto";
 import { reports } from "../runtime.js";
 import { createHash } from "node:crypto";
@@ -145,6 +145,7 @@ export default async function handler(req, res) {
       return json(403, {
         error: "Pair this browser in Settings to access private integrations.",
       });
+    if (body.action === "database") return json(200,{message:await diagnose()});
     if (body.action === "jira") return json(200, await jira(body.key));
     if (["chat", "analyze"].includes(body.action))
       return json(200, await model(body));

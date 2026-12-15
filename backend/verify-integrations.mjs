@@ -87,8 +87,8 @@ if(env.VERCEL_ENV==="production" && env.MC_VERIFY_INTEGRATIONS==="verify-issues"
 
 if (env.VERCEL_ENV === "production" && env.MYSQL_HOST) {
   try {
-    const {probe}=await import("./evidence.js");
-    console.log("MySQL verification",await probe());
+    const {diagnose}=await import("./evidence.js");
+    console.log("MySQL verification",await diagnose());
   } catch (error) {
     const code=String(error.code || "");
     console.log("MySQL verification unavailable",/^[A-Z0-9_]{1,60}$/.test(code)?code:"connection or schema");

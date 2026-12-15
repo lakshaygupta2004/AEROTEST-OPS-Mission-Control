@@ -70,3 +70,23 @@ export async function persist(rows, env=process.env) {
     throw err;
   } finally {db.destroy();}
 }
+
+export async function diagnose(env=process.env) {
+  const host=env.MYSQL_HOST?.trim().toLowerCase();
+  if (env.VERCEL && /^(?:localhost[.]?|127(?:[.]\d+){3}|0[.]0[.]0[.]0|::1|\[::1\])$/.test(host))
+    return "Local address. Vercel needs the hosted database hostname.";
+  if (host?.includes("://"))return "Use the database hostname without a connection URL.";
+  try {return await probe(env);}
+  catch (error) {
+    const hints={
+      ECONNREFUSED:"Connection refused. Check that the server is running and the port accepts MySQL.",
+      ENOTFOUND:"The database hostname could not be resolved.",
+      ETIMEDOUT:"Connection timed out. Check network access from Vercel.",
+      ER_ACCESS_DENIED_ERROR:"Database login denied. Check the user and password.",
+      ER_BAD_DB_ERROR:"Database not found. Create it or correct MYSQL_DATABASE.",
+      ER_TABLEACCESS_DENIED_ERROR:"Check SELECT and CREATE permissions on the evidence table.",
+      HANDSHAKE_SSL_ERROR:"TLS verification failed. Check the hostname and issuing CA."
+    };
+    return hints[error.code] || "Database unavailable. Check TLS, network access and table schema.";
+  }
+}

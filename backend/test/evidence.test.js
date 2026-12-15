@@ -24,3 +24,10 @@ test("public homepage access never grants evidence writes",async()=>{
   await handler(req,res);
   assert.equal(res.statusCode,403);
 });
+
+test("Vercel rejects local database targets without exposing configuration",async()=>{
+  const {diagnose}=await import("../evidence.js");
+  for(const host of ["localhost","127.0.0.1","::1"])
+    assert.match(await diagnose({VERCEL:"1",MYSQL_HOST:host}),/^Local address/);
+  assert.match(await diagnose({MYSQL_HOST:"mysql://example.invalid"}),/^Use the database hostname/);
+});
