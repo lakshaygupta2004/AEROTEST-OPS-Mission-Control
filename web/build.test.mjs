@@ -109,7 +109,7 @@ test("build injects the backend endpoint and emits only relative, existing local
     }
     assert.match(html, /<html lang="en">/u);
     assert.match(html, /<main id="main"/u);
-    assert.match(html, /KEY7 fare-selection retention remains unverified/u);
+    assert.match(html, /KEY-7 requires an observable fare selection/u);
     assert.match(html, /<script type="module" src=".\/app.js"/u);
     await build({ backendUrl: 'https://example.com/a"b&c', outDir });
     const escaped = await readFile(join(outDir, "index.html"), "utf8");

@@ -201,7 +201,7 @@ function review() {
     ]) +
     tile(
       "Execution scope",
-      `<code>${escape(url)}</code><p>Choose Chromium or Java 21 Selenium on the execution screen. The worker runs a fixed TestNG harness using your approved assertions. Flight inspection uses the controlled browser workflow only.</p>${table(checks)}<details><summary>Java 21 · Selenium / TestNG</summary>${viewer(javaSource(url, checks))}${btn("Download MissionTest.java", "java")}</details>`,
+      `<code>${escape(url)}</code><p>Choose Chromium or Java 21 Selenium on the execution screen. The worker runs a fixed TestNG harness using your approved assertions. Flight navigation uses Playwright. Java mode adds Selenium checks on fare and login screens.</p>${table(checks)}<details><summary>Java 21 · Selenium / TestNG</summary>${viewer(javaSource(url, checks))}${btn("Download MissionTest.java", "java")}</details>`,
     )
   );
 }
@@ -214,9 +214,9 @@ function execution() {
       busy
         ? btn("Stop execution", "stop", "danger")
         : `
- <label>Execution engine <select id="engine"><option value="chromium">Chromium · Playwright</option><option value="java" ${plan().some((c) => c.check === "flight") ? "disabled" : ""}>Java 21 · Selenium · TestNG</option></select></label>
+ <label>Execution engine <select id="engine"><option value="chromium">Chromium · Playwright</option><option value="java">Java 21 · Selenium · TestNG</option></select></label>
  <label><input id="native" type="checkbox" checked> Generate ExtentReports and Allure</label>
- ${plan().some((c) => c.check === "flight") ? '<label><input type="checkbox" id="prebook"> Approve BOM to DEL, one way, seven days ahead, one adult, Economy. Inspect first available prices and stop at blank login popup.</label>' : ""}
+ ${plan().some((c) => c.check === "flight") ? '<label><input type="checkbox" id="prebook"> Approve BOM to DEL, one way, seven days ahead, one adult, Economy. Inspect first available prices up to the blank login popup.</label><label><input id="retention" type="checkbox"> KEY-7 · close the blank dialog and reopen fares to check retention. No login or payment.</label>' : ""}
  <label><input type="checkbox" id="approve"> I am authorized to run these ${plan().length} checks on ${escape(url)}.</label>
  ${btn("Run selected", "execute", "primary")}`
     } ${link("Open reports →", 6)}</div>
@@ -532,6 +532,7 @@ async function execute() {
     nativeReports: $("#native").checked,
     approved: true,
     flightApproval,
+    retention: flightApproval && !!$("#retention")?.checked,
     url,
     cases: selected,
     filters,
@@ -553,7 +554,7 @@ async function execute() {
     nativeReports: body.nativeReports,
     filters: structuredClone(filters),
     events: [],
-    approval: { at: new Date().toISOString(), flightApproval },
+    approval: { at: new Date().toISOString(), flightApproval, retention: body.retention },
   };
   await render();
   try {

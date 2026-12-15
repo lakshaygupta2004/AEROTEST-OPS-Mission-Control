@@ -1,5 +1,5 @@
 // Fixed, reviewed public journey. No credentials, passenger details or checkout.
-export async function flight(page, observe, guard) {
+export async function flight(page, observe, guard, retention = false, verify = async () => {}) {
   const at = (s) => page.locator(s);
   await at("#stationFrom").waitFor();
   await guard();
@@ -99,6 +99,9 @@ export async function flight(page, observe, guard) {
     /unavailable|sold out/i.test(text)
   )
     throw Error("Available price unconfirmed");
+  const resultsURL = page.url();
+  const original = text.trim();
+  await verify("BOOK NOW");
   await observe("Available fare displayed");
   await guard();
   if (new URL(page.url()).pathname !== "/onewaytrip")
@@ -124,5 +127,42 @@ export async function flight(page, observe, guard) {
     (await inputs.evaluateAll((xs) => xs.some((x) => x.value)))
   )
     throw Error("Blank credentials unconfirmed");
-  await observe("Blank login popup verified · stopped");
+  await verify("Login");
+  await observe(retention ? "Blank login popup verified" : "Blank login popup verified · stopped");
+  if (!retention) return;
+  await guard();
+  const close = 'button.close:visible,[aria-label="Close"]:visible,.close:visible';
+  await popup.locator(close).first().click();
+  await popup.waitFor({state:"hidden"});
+  await guard();
+  if (await fare.isVisible()) {
+    await at(".modal-content:visible").filter({has:fare}).locator(close).first().click();
+    await fare.waitFor({state:"hidden"});
+  }
+  if (page.url() !== resultsURL || await card.innerText() !== route)
+    throw Error("Original flight and results could not be confirmed");
+  await observe("Login closed · same flight restored");
+  await card.locator("button").filter({hasText:/^\s*view prices\s*$/i}).first().click();
+  await fare.waitFor();
+  await guard();
+  const cards = at(".modal-content .cardFare:visible");
+  const matches = [];
+  for (const option of await cards.all()) {
+    const marked = await option.evaluate(el => {
+      const selector = '[aria-selected=true],[aria-checked=true],[aria-pressed=true],input:checked,.selected';
+      return el.matches(selector) || !!el.querySelector(selector);
+    });
+    if (marked) matches.push(option);
+  }
+  const count = await cards.count();
+  const unchanged = (await cards.allInnerTexts()).filter(t => t.trim() === original).length;
+  if (unchanged === 1) await observe("Original fare, price and terms still listed · selection checked separately");
+  await observe("Reopened fare panel · " + count + " fares · " + matches.length + " selected markers");
+  if(matches.length !== 1)
+    throw Error("KEY-7 · no unique selection marker. Fare selection is unobservable.");
+  const chosen = matches[0];
+  if ((await chosen.innerText()).trim() !== original || !(await chosen.getByText(/^book now$/i).first().isEnabled()))
+    throw Error("KEY-7 · reopened fare or availability differs");
+  await observe("KEY-7 · selected fare and price retained");
+
 }

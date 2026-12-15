@@ -134,6 +134,10 @@ try {
     }
     await click('nav a[href="#5"]');
     if (process.env.LIVE_AIR === "yes") await page.check("#prebook");
+    if (process.env.LIVE_RETENTION === "yes") {
+      await page.check("#retention");
+      await page.selectOption("#engine","java");
+    }
     await page.check("#native");
     await click("#approve");
     await click("[data-action=execute]");
@@ -145,14 +149,15 @@ try {
       null,
       { timeout: 120000 },
     );
-    console.log(await page.locator("#terminal").innerText());
+    const log = await page.innerText("#terminal");
+    console.log(log);
     await page.locator("#screen img").waitFor();
     await click('nav a[href="#6"]');
     await page.locator("main img").first().waitFor();
     const wait = page.waitForEvent("download");
     await click("[data-action=zip]");
     await (await wait).saveAs("/tmp/mission-live.zip");
-    const log = await page.innerText("#terminal");
+    if (process.env.LIVE_RETENTION === "yes") assert.match(log, /Login closed · same flight restored/);
     assert.match(log, /Passed/);
     if (process.env.LIVE_AIR === "yes") assert.match(log, /Blank login popup verified/);
     assert.match(log, /Generated extent.html/);

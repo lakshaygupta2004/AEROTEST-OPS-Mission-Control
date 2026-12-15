@@ -54,3 +54,11 @@ test("Jira paragraphs preserve separate lines", () =>
     flatten({ type: "paragraph", content: [{ text: "Given a page" }] }),
     "Given a page\n",
   ));
+test("retention cannot grant access or replace pre-booking approval", () => {
+  const env = {ALLOWED_ORIGINS:air,AEROTEST_LIVE_SEARCH_ENABLED:"true",AEROTEST_LIVE_LOGIN_POPUP_ENABLED:"true"};
+  const journey = {...b,url:air+"/",cases:[{...c,check:"flight"}],retention:true,flightApproval:true};
+  assert.equal(authorize(journey,true,env).origin,air);
+  assert.throws(()=>authorize(journey,false,env));
+  assert.throws(()=>authorize({...journey,flightApproval:false},true,env));
+  assert.throws(()=>authorize({...journey,cases:[...journey.cases,{...c,id:"EXTRA"}]},true,env));
+});

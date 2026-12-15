@@ -7,7 +7,7 @@ import sp from "@sparticuz/chromium";
 import { flight } from "./flight.js";
 import { air } from "./policy.js";
 
-export async function execute(url, cases, emit, signal, engine = "chromium") {
+export async function execute(url, cases, emit, signal, engine = "chromium", retention = false) {
   let profile, browser, page, current, timer;
   const stop = () => browser?.close().catch(() => {});
   signal.addEventListener("abort", stop);
@@ -118,13 +118,18 @@ export async function execute(url, cases, emit, signal, engine = "chromium") {
       if (url.origin === air)
         await page.locator("#stationFrom").waitFor({ timeout: 20000 });
       await observe("Page ready · HTTP " + r.status());
-      if (engine === "java") {
+      if (engine === "java" && c.check !== "flight") {
         emit({ id: c.id, message: "Java 21 · Selenium · TestNG · " + c.check });
         const result = await selenium(profile, page, c, signal);
         await observe(result.message, result.status);
         continue;
       }
-      if (c.check === "flight") await flight(page, observe, guard);
+      if (c.check === "flight") await flight(page, observe, guard, retention, async expected => {
+        if(engine !== "java") return;
+        const result = await selenium(profile, page, {check:"text",expected},signal);
+        if(result.status !== "Passed") throw Error(result.message);
+        emit({id:c.id,message:result.message+" · "+expected});
+      });
       if (["text", "title"].includes(c.check)) {
         try {
           await page.waitForFunction(

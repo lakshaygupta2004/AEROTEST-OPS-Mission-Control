@@ -150,10 +150,9 @@ export default async function handler(req, res) {
     const url = authorize(body, operator);
     const engine = body.engine ?? "chromium";
     if (
-      !["java", "chromium"].includes(engine) ||
-      (engine === "java" && body.cases.some((c) => c.check === "flight"))
+      !["java", "chromium"].includes(engine)
     )
-      return json(400, { error: "Use Chromium for the pre-booking journey." });
+      return json(400, { error: "Unsupported execution engine." });
     const now = Date.now();
     for (const [k, v] of recent) if (v < now) recent.delete(k);
     const ip = req.headers["x-real-ip"] || req.socket?.remoteAddress;
@@ -197,6 +196,7 @@ export default async function handler(req, res) {
         },
         controller.signal,
         engine,
+        body.retention === true,
       );
       emit({ message: "Browser closed" });
       if (body.nativeReports === true && !controller.signal.aborted) {
