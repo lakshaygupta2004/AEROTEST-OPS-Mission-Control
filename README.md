@@ -10,6 +10,12 @@ Use Node 24. Run `npm ci && npm test && npm run build` in web and `npm ci && npm
 
 For interactive development start `npm start` in backend. Serve the web build at http://127.0.0.1:4173 with its API meta tag pointed to http://127.0.0.1:5055/ in the local output only. The production build accepts a validated HTTPS BACKEND_URL. Update connect-src and WEB_ORIGIN when moving domains.
 
+## Optional MySQL evidence
+
+Set MYSQL_HOST, MYSQL_PORT (default 3306), MYSQL_DATABASE, MYSQL_USER and MYSQL_PASSWORD on the backend only. Use the provider's DNS hostname. Set MYSQL_SSL_CA to the issuing CA in PEM format for private CAs. TLS and hostname checks remain enabled. Use an existing database and grant SELECT and INSERT on aerotest_evidence_verification. Grant CREATE for the first deployment if the table does not exist. A production build checks access and creates the table when absent. The build log only prints the outcome or an error code.
+
+On a paired device, select Save in Agent 5 before approving a run. Each case with a screenshot writes one metadata record. The dataset is the source case identifier. Screenshot paths are relative to the Agent 6 ZIP. Retain that file to keep the images. The backend reads the committed rows back and compares all nine fields. Agent 6 includes mysql-readback.json and reports incomplete or unverified writes separately from test status. Public homepage runs cannot write to MySQL. To include this check in an authorized local workspace test set LIVE_MYSQL=yes alongside LIVE_HOME=yes.
+
 ## Deployment and limits
 
 Use separate Vercel roots web and backend. Both use npm ci and npm run build. The public browser scope is the fixed workspace homepage. Other approved sites need a paired device. Copy the public SHA-256 fingerprint shown under Device & integrations into the backend DEVICE_SHA256 setting, and set ALLOWED_ORIGINS to comma-separated reviewed HTTPS origins. Redeploy. The browser stores a non-exportable signing key. Remove the setting to revoke. The worker limits resource requests to the target origin. Third-party assets and cross-origin services may be blocked. Rate limiting is instance-local.

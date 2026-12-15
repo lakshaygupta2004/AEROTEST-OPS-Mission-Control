@@ -139,6 +139,7 @@ try {
       await page.selectOption("#engine","java");
     }
     await page.check("#native");
+    if (process.env.LIVE_MYSQL === "yes") await page.check("#mysql");
     await click("#approve");
     await click("[data-action=execute]");
     await page.waitForFunction(
@@ -147,7 +148,7 @@ try {
           .querySelector("#terminal")
           ?.textContent.includes("Execution complete"),
       null,
-      { timeout: 120000 },
+      { timeout: 178000 },
     );
     const log = await page.innerText("#terminal");
     console.log(log);
@@ -160,6 +161,7 @@ try {
     if (process.env.LIVE_RETENTION === "yes") assert.match(log, /Login closed · same flight restored/);
     assert.match(log, /Passed/);
     if (process.env.LIVE_AIR === "yes") assert.match(log, /Blank login popup verified/);
+    if (process.env.LIVE_MYSQL === "yes") assert.ok(log.includes("MySQL · 1 / 1 records verified"));
     assert.match(log, /Generated extent.html/);
     assert.match(log, /Generated allure.html/);
   }

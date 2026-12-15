@@ -215,6 +215,7 @@ function execution() {
         ? btn("Stop execution", "stop", "danger")
         : `
  <label>Execution engine <select id="engine"><option value="chromium">Chromium · Playwright</option><option value="java">Java 21 · Selenium · TestNG</option></select></label>
+ ${operator && integrations.MySQL ? '<label><input type="checkbox" id="mysql"> Save case IDs, status, browser, screenshot paths and checksums to MySQL and verify readback. Images stay in your evidence ZIP.</label>' : ""}
  <label><input id="native" type="checkbox" checked> Generate ExtentReports and Allure</label>
  ${plan().some((c) => c.check === "flight") ? '<label><input type="checkbox" id="prebook"> Approve BOM to DEL, one way, seven days ahead, one adult, Economy. Inspect first available prices up to the blank login popup.</label><label><input id="retention" type="checkbox"> KEY-7 · close the blank dialog and reopen fares to check retention. No login or payment.</label>' : ""}
  <label><input type="checkbox" id="approve"> I am authorized to run these ${plan().length} checks on ${escape(url)}.</label>
@@ -246,6 +247,7 @@ function reports() {
         list.filter((c) => (c.status || "Unexecuted") === k).length,
       ]),
     ) +
+    (run.approval?.mysql ? tile("MySQL evidence",escape(run.events.find(e=>e.mysql)?.message || "No verified database response.")) : "") +
     tile(
       "Native reports · " +
         (run.engine === "java"
@@ -528,6 +530,8 @@ async function execute() {
     throw Error("Review the pre-booking scope.");
   const body = {
     action: "execute",
+    runId: "RUN-" + new Date().toISOString().replace(/[:.]/g, "-"),
+    mysql: !!$("#mysql")?.checked,
     engine: $("#engine").value,
     nativeReports: $("#native").checked,
     approved: true,
@@ -545,7 +549,7 @@ async function execute() {
   controller = new AbortController();
   busy = true;
   run = {
-    id: "RUN-" + new Date().toISOString().replace(/[:.]/g, "-"),
+    id: body.runId,
     url,
     method,
     rows: snapshot,
@@ -554,7 +558,7 @@ async function execute() {
     nativeReports: body.nativeReports,
     filters: structuredClone(filters),
     events: [],
-    approval: { at: new Date().toISOString(), flightApproval, retention: body.retention },
+    approval: { at: new Date().toISOString(), flightApproval, retention: body.retention, mysql: body.mysql },
   };
   await render();
   try {

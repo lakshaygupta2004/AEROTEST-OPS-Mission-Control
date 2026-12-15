@@ -1,3 +1,5 @@
+import {settings, persist, evidenceRow} from "../evidence.js";
+import {randomUUID} from "node:crypto";
 import { reports } from "../runtime.js";
 import { createHash } from "node:crypto";
 import { authorize, trusted, own, flatten } from "../policy.js";
@@ -122,6 +124,7 @@ export default async function handler(req, res) {
         operator,
         integrations: operator
           ? {
+              MySQL: Boolean(settings()),
               Jira: Boolean(
                 env.JIRA_URL &&
                   env.JIRA_EMAIL &&
@@ -153,6 +156,11 @@ export default async function handler(req, res) {
       !["java", "chromium"].includes(engine)
     )
       return json(400, { error: "Unsupported execution engine." });
+    const saveEvidence = body.mysql === true;
+    if (saveEvidence && !operator) return json(403, {error:"Database writes require pairing."});
+    if (saveEvidence && !settings()) return json(400, {error:"MySQL is not configured."});
+    if (saveEvidence && !/^RUN-[0-9TZ-]{20,40}$/.test(body.runId))
+      return json(400, {error:"Invalid evidence run ID."});
     const now = Date.now();
     for (const [k, v] of recent) if (v < now) recent.delete(k);
     const ip = req.headers["x-real-ip"] || req.socket?.remoteAddress;
@@ -164,7 +172,12 @@ export default async function handler(req, res) {
     res.on("close", () => controller.abort());
     try {
       res.setHeader("Content-Type", "application/x-ndjson");
+      let index = 0;
+      const frames = new Map();
       const emit = (e) => {
+        if (saveEvidence && e.frame && e.id)
+          frames.set(e.id,{path:"frame-"+index+".png",png:Buffer.from(e.frame,"base64")});
+        index++;
         if (!res.destroyed)
           res.write(
             JSON.stringify({ at: new Date().toISOString(), ...e }) + "\n",
@@ -207,6 +220,21 @@ export default async function handler(req, res) {
             message:
               "Native report generation incomplete. Inspect available artifacts.",
           });
+        }
+      }
+      if (saveEvidence && !controller.signal.aborted) {
+        const rows=results.filter(r=>frames.has(r.id)).map(r=>{
+          const {path,png}=frames.get(r.id);
+          return evidenceRow(body.runId,r.id,r.status,path,png);
+        });
+        try {
+          const records=rows.length ? await persist(rows) : [];
+          const verified=records.length===body.cases.length;
+          emit({message:"MySQL · "+records.length+" / "+body.cases.length+" records verified",
+            mysql:{status:verified?"Verified":"Incomplete",records}});
+        } catch {
+          emit({message:"MySQL readback unverified. Check the database connection, TLS and table permissions.",
+            mysql:{status:"Unverified",records:[]}});
         }
       }
       emit({ message: "Execution complete", done: true });

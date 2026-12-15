@@ -25,6 +25,8 @@ export function files(run) {
       artifact ? { ...e, file: artifact.name, sha256: artifact.sha256 } : e,
     ),
   });
+  const receipt = events.find(e=>e.mysql)?.mysql;
+  if (receipt) add("mysql-readback.json",receipt);
   add("execution.txt", events.map(log).join("\n"));
   add(
     "requirements.json",
