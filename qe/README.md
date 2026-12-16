@@ -91,6 +91,18 @@ Use `evaluation/tasks.json` to compare the **same** task and timing boundary. Ma
 
 Raw measurements are local ignored files under `evaluation/results/`. The final submission must contain an explicitly reviewed, sanitized evaluation sheet with pass rate, repeated-run stability, useful-generation acceptance rate, known-fault diagnosis accuracy, latency and approximate cost, plus any genuinely measured manual/AI comparison.
 
+## Assistant-led preparation package
+
+The new preparation deliverables are separate from the associate's own assessment:
+
+- [Technical walkthrough and replay instructions](presentation/README.md): a verified **11:02.4** caption-led recording, actual trace images, ten chapters, a rehearsal script and technical Q&A. The recording is assistant-led; historical model/approval/CI evidence is labelled as replay. Completed benchmark/newer CI results are supplied as separate addenda, not retroactively claimed as displayed in the frozen video snapshot.
+- [Automated authoring benchmark](evaluation/AUTOMATED-BENCHMARK.md): three comparable pairs, conventional deterministic template versus live-AI-assisted candidate authoring. Mean measured totals were **620.394 ms** and **11,526.905 ms**, with **$0.0012441** estimated token cost. It measures automated construction and automatic validation, not human manual effort or a productivity improvement. New candidates were not executed or approved.
+- [Preparation checklist](PREPARATION-CHECKLIST.md): separates completed technical preparation from genuine manual measurement and independent presentation.
+
+Run `npm run test:preparation` for offline benchmark, presentation and packaging checks. `node evaluation/package-evidence.mjs --package --recording RELATIVE_RECORDING_FOLDER --benchmark RELATIVE_BENCHMARK_FOLDER --ci-evidence RELATIVE_CI_JSON --secrets-file PRIVATE_ENV_PATH` creates a local checksummed archive after scanning configured secret values. No archive is uploaded by this command, and secret values are never copied into it. Clone this repository for runnable source; the archive contains evidence, notes and examples rather than a complete dependency installation.
+
+Videos, raw workflows, measurements and final archives stay ignored under `presentation/recordings/`, `evaluation/results/`, `workflows/` and `deliverables/`. Do not upload them automatically to GitHub. Real human-manual authoring time and the associate's independent explanation remain pending until personally performed.
+
 ## Submission honesty
 
 The UI, reports, CI and model workflow do not prove independent ownership or understanding. The associate must explain the code and trade-offs personally, maintain their own repository/commit history, identify AI assistance accurately, and distinguish shared demo applications from independently developed framework work. Do not claim production readiness, universal diagnosis accuracy, or time savings that were not measured.

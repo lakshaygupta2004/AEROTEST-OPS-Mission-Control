@@ -84,6 +84,8 @@ From the QE directory, with the authorized portable Node executable on PATH:
 node --use-system-ca --test .\evaluation\authoring-benchmark.test.mjs
 ```
 
+A fresh Git clone intentionally does not include private workflow history. Exact reproduction of this particular fixed-input experiment requires restoring the verified source workflow identified above from the local evidence archive's `evidence/workflows/` into the ignored `qe/workflows/` directory, without editing its files or approval ledger. Those historical approvals are read-only provenance, not approvals of newly generated benchmark candidates. The public offline tests instead create their own synthetic fixtures and need none of that history.
+
 A new live run spends additional API calls and requires separate authorization; the recorded three-call experiment is already complete. Its invocation, with `QE_ENV_FILE` supplied privately through the environment, was:
 
 ```powershell
