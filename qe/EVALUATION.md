@@ -67,4 +67,4 @@ The pending diff replaces `page.getByTestId("search-input").fill("Aurora")` with
 
 ## Hosted CI
 
-The GitHub Actions workflow is prepared and locally parsed/validated. A real hosted result must be linked after the authorized branch is published; this section must not be interpreted as a CI pass until that link is supplied.
+Actual hosted verification completed successfully: [GitHub Actions run 49730943920](https://github.com/lakshaygupta2004/AEROTEST-OPS-Mission-Control/actions/runs/49730943920), code commit `7f54ca5f3f3d07c9f64fff00178c41390bb7193c` on branch `feature/checklist-playwright-20261216`. Both local and staging jobs passed all 31 baseline tests and 89 unit tests, with one explicitly opt-in unit integration test skipped per job. Both uploaded artifacts contain HTML, JSON and JUnit reports. No baseline failure traces/screenshots are expected because those jobs passed; actual injected-failure traces remain in the separately preserved local evidence. Publication used the authorized official GitHub Git Data API after Git smart-HTTP transport resets; the published tree matched the prepared local commit and `main` was unchanged.
