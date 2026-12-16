@@ -1,0 +1,29 @@
+{
+  "source": "Actual explicit user approval and one bounded Playwright recovery run",
+  "originalCodeSha256": "8d62a97d73445b7db8d11f40805a7250657042abcf2c78567329825ad06c8c21",
+  "approvedRepairSha256": "1fe5d42e1396c674a3ef6db48b3c36a329a11ddc06cbf02d5610f9372b205669",
+  "originalFailurePreserved": true,
+  "onlyLocatorChanged": true,
+  "assertionCountBefore": 5,
+  "assertionCountAfter": 5,
+  "repairApprovals": 1,
+  "recoveryExecutions": 1,
+  "before": {
+    "startTime": "2026-12-16T05:40:04.889Z",
+    "duration": 26920.889,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  },
+  "after": {
+    "startTime": "2026-12-16T06:10:14.550Z",
+    "duration": 10091.625,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "originalRun": "0c0a468a-6ee2-4550-a67a-0372e78b4314",
+  "recoveryRun": "f2e39017-6e0c-408a-ad86-0f71c3e1c4e3"
+}

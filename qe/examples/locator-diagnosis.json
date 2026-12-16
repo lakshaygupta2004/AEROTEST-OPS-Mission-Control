@@ -1,42 +1,42 @@
-﻿{
-    "source":  "Actual live-model diagnosis from call-correlated synthetic trace evidence",
-    "mode":  "live",
-    "realAI":  true,
-    "modelProposal":  {
-                          "classification":  "test-script",
-                          "confidence":  0.9,
-                          "evidence":  [
-                                           "trace:b62bf39ef8255299:error:1",
-                                           "trace:b62bf39ef8255299:dom-search:call:gfyr@284"
-                                       ],
-                          "reason":  "Locator mismatch for \u0027search-input\u0027; intended textbox has a different test ID.",
-                          "recommendedAction":  "Update test script to use correct locator for the textbox."
-                      },
-    "guard":  {
-                  "decision":  "accepted",
-                  "reasonCode":  "supported-citations-and-classification",
-                  "reason":  "Required evidence references exist and support the proposed classification.",
-                  "proposedClassification":  "test-script",
-                  "admissibleClassification":  "test-script",
-                  "requiredEvidence":  [
-                                           "trace:b62bf39ef8255299:error:1",
-                                           "trace:b62bf39ef8255299:dom-search:call:gfyr@284"
-                                       ],
-                  "citedEvidence":  [
-                                        "trace:b62bf39ef8255299:error:1",
-                                        "trace:b62bf39ef8255299:dom-search:call:gfyr@284"
-                                    ]
-              },
-    "result":  {
-                   "classification":  "test-script",
-                   "confidence":  0.9,
-                   "evidence":  [
-                                    "trace:b62bf39ef8255299:error:1",
-                                    "trace:b62bf39ef8255299:dom-search:call:gfyr@284"
-                                ],
-                   "reason":  "Locator mismatch for \u0027search-input\u0027; intended textbox has a different test ID.",
-                   "recommendedAction":  "Update test script to use correct locator for the textbox."
-               },
-    "repairApproval":  "Pending human approval; no repair applied or rerun",
-    "note":  "Earlier uncertain diagnoses remain in raw evaluation and are counted, not removed."
+{
+  "source": "Actual live-model diagnosis from call-correlated synthetic trace evidence",
+  "mode": "live",
+  "realAI": true,
+  "modelProposal": {
+    "classification": "test-script",
+    "confidence": 0.9,
+    "evidence": [
+      "trace:b62bf39ef8255299:error:1",
+      "trace:b62bf39ef8255299:dom-search:call:gfyr@284"
+    ],
+    "reason": "Locator mismatch for 'search-input'; intended textbox has a different test ID.",
+    "recommendedAction": "Update test script to use correct locator for the textbox."
+  },
+  "guard": {
+    "decision": "accepted",
+    "reasonCode": "supported-citations-and-classification",
+    "reason": "Required evidence references exist and support the proposed classification.",
+    "proposedClassification": "test-script",
+    "admissibleClassification": "test-script",
+    "requiredEvidence": [
+      "trace:b62bf39ef8255299:error:1",
+      "trace:b62bf39ef8255299:dom-search:call:gfyr@284"
+    ],
+    "citedEvidence": [
+      "trace:b62bf39ef8255299:error:1",
+      "trace:b62bf39ef8255299:dom-search:call:gfyr@284"
+    ]
+  },
+  "result": {
+    "classification": "test-script",
+    "confidence": 0.9,
+    "evidence": [
+      "trace:b62bf39ef8255299:error:1",
+      "trace:b62bf39ef8255299:dom-search:call:gfyr@284"
+    ],
+    "reason": "Locator mismatch for 'search-input'; intended textbox has a different test ID.",
+    "recommendedAction": "Update test script to use correct locator for the textbox."
+  },
+  "repairApproval": "Subsequently explicitly approved by user; one recovery run passed all four tests; original failure evidence preserved",
+  "note": "Earlier uncertain diagnoses remain in raw evaluation and are counted, not removed."
 }

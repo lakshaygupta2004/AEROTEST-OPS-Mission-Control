@@ -48,11 +48,11 @@ Cost is an estimate from provider-reported tokens and explicitly configured GPT-
 | Latest known application-fault classification | `app-defect`, supported by cart trace observations |
 | Latest known stale-locator classification | `test-script`, supported by correlated fill action and accessible DOM control |
 | Locator repair diff | One line proposed; assertions unchanged |
-| Actual human repair approval and repair rerun | **Pending** — reviewer unavailable at the mandatory approval prompt |
+| Actual human repair approval and repair rerun | **Verified** — subsequently approved by the user; one recovery run passed all 4 tests |
 
 This is a small development fault set, not a blind accuracy benchmark. The trace extractor initially lost concrete API method provenance across trace files; it was corrected using actual call IDs and frame association. A model then over-attributed generic timeouts to application defects; an explicit evidence-based taxonomy improved the proposal. Earlier uncertainty remains scored, rather than being removed to report a misleading 100%.
 
-The pending diff replaces `page.getByTestId("search-input").fill("Aurora")` with the existing accessible-name-based `shop.search("Aurora")`. It has **not** been applied or rerun without the human's exact approval. Offline tests of simulated approvals are not substituted for that live human gate.
+The reviewed diff replaces `page.getByTestId("search-input").fill("Aurora")` with the existing accessible-name-based `shop.search("Aurora")`. It was initially left pending when the reviewer was unavailable. The user subsequently approved the previously presented repair; approval of exact repaired-code hash `1fe5d42e1396c674a3ef6db48b3c36a329a11ddc06cbf02d5610f9372b205669` was recorded before execution. The single recovery run `f2e39017-6e0c-408a-ad86-0f71c3e1c4e3` passed all four tests. Original failed run `0c0a468a-6ee2-4550-a67a-0372e78b4314`, original source and traces remain unchanged. This is an actual approved rerun, not a simulated unit-test approval.
 
 ## Safety demonstrations
 
@@ -63,7 +63,7 @@ The pending diff replaces `page.getByTestId("search-input").fill("Aurora")` with
 
 ## Manual versus AI-assisted authoring
 
-**Pending by explicit user choice.** No manual timings or time-saving percentages have been invented. `evaluation/tasks.json` and the start/stop timer require the same defined task, a real test artifact and a passing report produced after timing begins. Human independence and equivalent scope still require review. Comparing model latency to human end-to-end authoring time would be invalid.
+**Pending actual human measurement.** The comparison was initially deferred; asking a GenAI assistant to perform it does not create an independent human-manual authoring baseline. No manual timings or time-saving percentages have been invented. `evaluation/tasks.json` and the start/stop timer require the same defined task, a real test artifact and a passing report produced after timing begins. Human independence and equivalent scope still require review. Comparing model latency to human end-to-end authoring time would be invalid.
 
 ## Hosted CI
 

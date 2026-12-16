@@ -67,3 +67,20 @@ That import is restricted to approved synthetic evidence and cannot authorize co
 - Which parts were AI-assisted, and which design decisions can you personally explain?
 
 The associate must answer these questions themselves. A prepared script or assistant-generated explanation is not proof of independent understanding.
+
+## Technical rehearsal notes — explain in your own words
+
+- **Playwright Test vs browser scripts:** the runner owns test discovery, fixtures, isolated contexts, workers, assertions, retries and reports. The older Node browser worker alone did not provide this conventional suite.
+- **Why a local synthetic shop:** known seed prices and context-local state make expected outcomes repeatable. Controlled wrong totals and renamed locators can be introduced without modifying someone else's live application.
+- **What AI actually generates:** structured scenario proposals and bounded test-plan steps. A deterministic renderer creates ordinary Playwright code. The model does not receive unrestricted execution rights, arbitrary selectors or arbitrary network targets.
+- **How review is enforced:** scenario approval, candidate-code approval and repair approval are separate ledger events bound to exact hashes. Editing an approved artifact invalidates its approval; a general request to build the system is not a substitute.
+- **How diagnosis uses evidence:** the wrong-total case compares observed item quantities and prices to the asserted total. The locator case correlates the failed fill action's call ID with the frame snapshot showing the accessible Search products control. Unsupported model classifications are downgraded to uncertain.
+- **Why original failures remain:** a passing rerun does not erase the original defect or test-script issue. The old source, trace and report are immutable evidence; only the separately approved candidate is rerun.
+- **The verified repair:** the user approved replacing the stale test-ID lookup with the existing accessible-name page-object method. One recovery run passed 4/4 tests; all five assertions were retained. The limit prevents repeated attempts from hiding an unresolved defect.
+- **Why zero blanket retries:** repeated successful reruns can conceal flakiness. A justified, logged recovery is separate from the normal deterministic regression policy.
+- **What measurements prove:** 93/93 baseline executions demonstrate only this local three-run sample. Two valid candidate generations out of four requests and two correct diagnoses out of five development attempts include the unsuccessful attempts. Neither figure proves universal model quality.
+- **What is still not measured:** there is no independent human-manual authoring time. Model latency or assistant execution time must not be relabelled as manual effort or used to claim productivity gains.
+
+## Genuine manual exercise — do not outsource its measurement
+
+For a valid personal comparison, use the fixed `shop-login-cart` task in `evaluation/tasks.json`. Start the timer before writing your own test without AI assistance, execute that exact file successfully, then stop the timer with its artifact and report. Repeat the same task in an explicitly AI-assisted session using the same timing boundary. The timer checks that the report postdates the exercise and contains the exact passing test file; personal independence still requires your truthful declaration. Until those sessions occur, leave the comparison pending.
