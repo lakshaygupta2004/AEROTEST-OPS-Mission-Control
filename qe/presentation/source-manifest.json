@@ -1,0 +1,113 @@
+{
+  "builtAt": "2026-12-16T06:35:56.161Z",
+  "label": "Assistant-led technical walkthrough — not independent associate delivery",
+  "sources": [
+    {
+      "path": "evaluation/results/preparation-fresh-20261216/regression/report.json",
+      "sha256": "7b06f8118cdc77a39ab46f3b24701992f46012589490413ee2f1e18928b02330"
+    },
+    {
+      "path": "evaluation/results/ai-measurements.json",
+      "sha256": "ea27e2ec79ae9cbb8cd5597f7caf537e37850278394662a09ce3d2c936a91b20"
+    },
+    {
+      "path": "examples/locator-repair-result.json",
+      "sha256": "beb1a874a574f59a1492c041c89893599c3b55ba00312805f63fb5b42dcb3548"
+    },
+    {
+      "path": "evaluation/results/summary.json",
+      "sha256": "1dc3f1b5d49e8979e1654a635fa434e1643f921556e9eb3bbfee38255dcae6dd"
+    },
+    {
+      "path": "examples/locator-diagnosis.json",
+      "sha256": "44f5e8f799d7165c6ae423bceef13e56d901861edaabc812d70d7641a4cc07c2"
+    },
+    {
+      "path": "examples/app-defect-diagnosis.json",
+      "sha256": "48364e338721c126e102967fd155b697dc26072e80cc31744c26956b574d862a"
+    },
+    {
+      "path": "evaluation/results/safety-demonstration.json",
+      "sha256": "6c19144fe257d80127ecd1f8c86a795f4052df3fdff09a45f95d7e0214b5a152"
+    },
+    {
+      "path": "examples/approved-locator-repair.diff",
+      "sha256": "0d043e3044346d0aa19bf2f7e29abca207ceba7a79b606be290889a2e4f42011"
+    },
+    {
+      "path": "workflows/15d6c1e7-1672-4e2e-aaf4-402a20b2762c/candidate-2e0a60c0-27a8-491b-9832-ffa8faa8857b.spec.js",
+      "sha256": "417df540f6590579ee3dd5c9427130e8838d82324c71e3c4e51157e444791925"
+    },
+    {
+      "path": "workflows/45790cff-f4f1-4a6c-a29a-7fb25f1f232e/ledger.jsonl",
+      "sha256": "551089a2ff5680e57cbab5661e307577fcaf17c92e083239d009d00fb52ef602"
+    },
+    {
+      "path": "workflows/15d6c1e7-1672-4e2e-aaf4-402a20b2762c/proposal.json",
+      "sha256": "e986bd5ac640d34fee22955e74e39be1b7f3bf528ae42398d84f8dbdb8a01a29"
+    },
+    {
+      "path": "workflows/15d6c1e7-1672-4e2e-aaf4-402a20b2762c/reviewed-proposal-ad13b0de-749a-4b20-bb6e-e23c6e443554.json",
+      "sha256": "31b7a8c89b7abc9b936cabf4e00515793c160b4b55b063fe330de05113edcd56"
+    },
+    {
+      "path": "workflows/15d6c1e7-1672-4e2e-aaf4-402a20b2762c/human-review.json",
+      "sha256": "6be3f5e53a7417fb95093d28177d24b926ede304eca81c6ceb9b4b28490337ad"
+    },
+    {
+      "path": "workflows/15d6c1e7-1672-4e2e-aaf4-402a20b2762c/ledger.jsonl",
+      "sha256": "2a97c7800e4db799d05258358ddc7e44203a3c89d06ff7fbe09acf94c0f2fcdb"
+    },
+    {
+      "path": "workflows/45790cff-f4f1-4a6c-a29a-7fb25f1f232e/runs/0c0a468a-6ee2-4550-a67a-0372e78b4314/test-results/generated-reviewed-45790cf-12114-S2-Invalid-login-attempt-2-/trace.zip",
+      "sha256": "46199eba6f07bc54cf8b3dd8fddd919fea2823f47476dfdad3db929cba16d462"
+    },
+    {
+      "path": "workflows/45790cff-f4f1-4a6c-a29a-7fb25f1f232e/runs/0c0a468a-6ee2-4550-a67a-0372e78b4314/test-results/generated-reviewed-45790cf-50508-d98a-S7-Empty-cart-state-4-/trace.zip",
+      "sha256": "529e648fe59db3886731770f0e50879bb8260d0ac0e616977fea0b9ada9c77c3"
+    },
+    {
+      "path": "workflows/45790cff-f4f1-4a6c-a29a-7fb25f1f232e/runs/0c0a468a-6ee2-4550-a67a-0372e78b4314/test-results/generated-reviewed-45790cf-b3d88-rch-for-existing-product-3-/trace.zip",
+      "sha256": "b62bf39ef8255299085d46397208760f18dcb0b25e45ee3f5271dc9107080663"
+    },
+    {
+      "path": "workflows/45790cff-f4f1-4a6c-a29a-7fb25f1f232e/runs/0c0a468a-6ee2-4550-a67a-0372e78b4314/test-results/generated-reviewed-45790cf-c4685-ogin-and-product-display-1-/trace.zip",
+      "sha256": "9f21076badb0df7ff6a3834cb576da92878302faf35fb3fffadda62e9756ce6a"
+    }
+  ],
+  "traceHashes": [
+    {
+      "path": "workflows/45790cff-f4f1-4a6c-a29a-7fb25f1f232e/runs/0c0a468a-6ee2-4550-a67a-0372e78b4314/test-results/generated-reviewed-45790cf-12114-S2-Invalid-login-attempt-2-/trace.zip",
+      "sha256": "46199eba6f07bc54cf8b3dd8fddd919fea2823f47476dfdad3db929cba16d462"
+    },
+    {
+      "path": "workflows/45790cff-f4f1-4a6c-a29a-7fb25f1f232e/runs/0c0a468a-6ee2-4550-a67a-0372e78b4314/test-results/generated-reviewed-45790cf-50508-d98a-S7-Empty-cart-state-4-/trace.zip",
+      "sha256": "529e648fe59db3886731770f0e50879bb8260d0ac0e616977fea0b9ada9c77c3"
+    },
+    {
+      "path": "workflows/45790cff-f4f1-4a6c-a29a-7fb25f1f232e/runs/0c0a468a-6ee2-4550-a67a-0372e78b4314/test-results/generated-reviewed-45790cf-b3d88-rch-for-existing-product-3-/trace.zip",
+      "sha256": "b62bf39ef8255299085d46397208760f18dcb0b25e45ee3f5271dc9107080663"
+    },
+    {
+      "path": "workflows/45790cff-f4f1-4a6c-a29a-7fb25f1f232e/runs/0c0a468a-6ee2-4550-a67a-0372e78b4314/test-results/generated-reviewed-45790cf-c4685-ogin-and-product-display-1-/trace.zip",
+      "sha256": "9f21076badb0df7ff6a3834cb576da92878302faf35fb3fffadda62e9756ce6a"
+    }
+  ],
+  "screenshots": [
+    {
+      "entry": "screencast/page@8d4972b340285a05635347fe5990dd87-1797399625710.jpeg",
+      "asset": "assets/trace-0.jpg",
+      "sha256": "29cec95cce4922d1089fd9286ac457f65cde9b8ddd58e13fdc72bb2fcf57467c"
+    },
+    {
+      "entry": "screencast/page@8d4972b340285a05635347fe5990dd87-1797399611329.jpeg",
+      "asset": "assets/trace-1.jpg",
+      "sha256": "29cec95cce4922d1089fd9286ac457f65cde9b8ddd58e13fdc72bb2fcf57467c"
+    },
+    {
+      "entry": "screencast/page@8d4972b340285a05635347fe5990dd87-1797399611277.jpeg",
+      "asset": "assets/trace-2.jpg",
+      "sha256": "d7eb13252adcd3d4dcd1171050d1b1e3f59abdaddd05d75fa77d6fb8691dda3b"
+    }
+  ]
+}

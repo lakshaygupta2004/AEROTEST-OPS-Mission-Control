@@ -6,6 +6,8 @@ playwright-report/
 test-results/
 workflows/
 evaluation/results/
+deliverables/
+presentation/recordings/
 tests/generated/
 .env
 .env.*

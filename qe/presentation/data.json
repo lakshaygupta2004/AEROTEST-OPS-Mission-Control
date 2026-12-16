@@ -1,0 +1,298 @@
+{
+  "label": "Assistant-led technical walkthrough — not independent associate delivery",
+  "mode": "HISTORICAL EVIDENCE REPLAY • no live model or test execution",
+  "builtAt": "2026-12-16T06:35:56.161Z",
+  "durationSeconds": 660,
+  "beatSeconds": 16.5,
+  "chapters": [
+    {
+      "title": "Scope, story and architecture",
+      "start": 0,
+      "duration": 66,
+      "beats": [
+        {
+          "heading": "Assistant-led, not an independent assessment",
+          "caption": "This is an assistant-led technical walkthrough of mandatorychecklist. The assistant built and recorded this local evidence presentation. It does not establish that an associate independently authored, delivered, or understood the solution. All executions shown are clearly identified historical replays.",
+          "panel": "ASSISTANT-LED TECHNICAL WALKTHROUGH\n11 minutes • 10 chapters • captions, no audio\nRecorded now; execution evidence recorded earlier\nLocal synthetic shop only"
+        },
+        {
+          "heading": "Plain-English business story",
+          "caption": "The business story is deliberately small: a shopper signs in, finds a fixed product, adds items, and checks the cart total. Tests must also reject invalid credentials. Synthetic products and deterministic prices make a failure explainable without accessing customer or production data.",
+          "panel": "Sign in → Products → Search → Cart → Total\nAurora Backpack: $39.99\nOrbit Mug: $12.50\nExpected combined total: $52.49"
+        },
+        {
+          "heading": "Separate conventional tests from model proposals",
+          "caption": "The baseline is ordinary Playwright. Page objects encapsulate application actions, fixtures isolate browser state, and assertions express business outcomes. AI is an optional design and diagnosis layer. The browser test runner remains the execution authority; model text is not automatically executable code.",
+          "panel": "app/        local synthetic fixture\npages/      reusable business actions\nfixtures/   isolated test setup\ntests/      conventional regression\nai/         bounded proposals and diagnosis"
+        },
+        {
+          "heading": "Three explicit approval boundaries",
+          "caption": "The workflow separates scenario review, candidate-code approval, and repair approval. Each approval binds to an exact content digest. That prevents a reviewed proposal from silently becoming different executable code. These local records support auditability, but they are not an enterprise authorization or identity service.",
+          "panel": "Story → Model proposal → Human scenario review\nReviewed plan → Renderer → Human code approval\nExecution → Evidence → Diagnosis → Human repair approval"
+        }
+      ]
+    },
+    {
+      "title": "Historical live AI and human scenario review",
+      "start": 66,
+      "duration": 66,
+      "beats": [
+        {
+          "heading": "An actual live-model history, not a new request",
+          "caption": "The recorded normal workflow contains a live model proposal and later human review. This walkthrough makes no model requests. The historical telemetry records request outcomes and timestamps, allowing the viewer to distinguish a live-model result from a scripted fallback or a newly executed demonstration.",
+          "panel": "{\n  \"workflow\": \"15d6c1e7-1672-4e2e-aaf4-402a20b2762c\",\n  \"measurementAt\": \"2026-12-16T05:55:10.533Z\",\n  \"mode\": \"REPLAY of previously executed live AI\"\n}"
+        },
+        {
+          "heading": "Review catches invented scope",
+          "caption": "The original proposal had eight scenarios and included an unsupported cart-full idea. A syntactically valid model answer is not automatically a valid requirement. Human review selected four scenarios and rejected four, editing all four selected items to match the actual synthetic application.",
+          "panel": "Original proposal: 8 scenarios\nSelected: S1, S2, S4, S6\nRejected: 4, including unsupported cart-full scope\nEdited selected scenarios: 4"
+        },
+        {
+          "heading": "Keep the chosen coverage visible",
+          "caption": "The approved coverage includes successful login, invalid login, adding a product, and arithmetic across multiple products. This is narrow coverage, not proof of every shopping journey. A useful review asks what each assertion establishes and which requirements remain outside this generated subset.",
+          "panel": "S1  Successful login\nS2  Invalid credentials rejected\nS4  Product added to cart\nS6  Multiple-product arithmetic\nReview artifact: reviewed-proposal-ad13b0de…"
+        },
+        {
+          "heading": "Approval is content-specific",
+          "caption": "A reviewer approves the reviewed proposal, not the raw original model response. Candidate generation is a separate operation after that decision. The same distinction matters during maintenance: approval of the initial candidate does not authorize a future repair, even when that repair changes only one line.",
+          "panel": "Human scenario approval hash: 31b7…\nReviewed proposal → approved scenario digest\nCandidate source hash: 417df…\nSeparate candidate approval required"
+        }
+      ]
+    },
+    {
+      "title": "Generated source gate and passing execution",
+      "start": 132,
+      "duration": 66,
+      "beats": [
+        {
+          "heading": "Constrained generation is intentional",
+          "caption": "The model proposes a bounded test-plan language. Schema checks, supported actions, approved selectors, assertion requirements, and coverage checks run before canonical JavaScript rendering. This intentionally trades unrestricted code generation for a smaller, reviewable surface that can produce conventional Playwright tests.",
+          "panel": "Model JSON → schema → semantic checks\n→ approved action vocabulary → canonical renderer\n→ JavaScript syntax check → exact code approval\n→ opt-in generated-test execution"
+        },
+        {
+          "heading": "Read the actual generated test",
+          "caption": "This source excerpt is from the preserved normal candidate, not a newly invented example. The successful-login test opens the shop, uses synthetic fixture credentials, and expects the Products heading. Fixture credentials belong only to the demonstration application, never to a real account.",
+          "panel": "import { test, expect } from '../../fixtures/test.js';\n\ntest.describe.configure({ retries: 0, timeout: 15000 });\n\ntest(\"S1: Successful login with valid credentials [1]\", async ({ page, shop }) => {\n  await shop.open({});\n  await shop.login(\"demo@example.test\", \"DemoOnly!123\");\n  await expect(page.getByRole('heading', { name: 'Products', exact: true })).toBeVisible();\n});\n"
+        },
+        {
+          "heading": "Assertions represent outcomes",
+          "caption": "The cart tests check both product presence and arithmetic. The total must be fifty-two dollars and forty-nine cents for the two fixed products. A passing click is insufficient. If an application defect changes that total, the appropriate response is not to rewrite the expected value.",
+          "panel": "test(\"S4: Add product to cart [3]\", async ({ page, shop }) => {\n  await shop.open({});\n  await shop.login(\"demo@example.test\", \"DemoOnly!123\");\n  await shop.addProduct(\"Aurora Backpack\");\n  await shop.openCart();\n  await expect(page.getByTestId(\"cart-aurora-backpack\")).toBeVisible();\n  await expect(page.getByTestId('cart-total')).toHaveText(\"$39.99\");\n});\n\ntest(\"S6: Check cart arithmetic with multiple products [4]\", async ({ page, shop }) => {\n  await shop.open({});\n  await shop.login(\"demo@example.test\", \"DemoOnly!123\");\n  await shop.addProduct(\"Aurora Backpack\");\n  await shop.addProduct(\"Orbit Mug\");\n  await shop.openCart();\n  await expect(page.getByTestId('cart-total')).toHaveText(\"$52.49\");\n});\n"
+        },
+        {
+          "heading": "Actual initial candidate result",
+          "caption": "The historical normal execution passed all four generated tests, with no skips or flaky outcomes in that run. The start time and run identifier tie the result to its report. This is evidence for this candidate and synthetic environment, not a broad reliability guarantee.",
+          "panel": "{\n  \"workflow\": \"15d6c1e7-1672-4e2e-aaf4-402a20b2762c\",\n  \"run\": \"a6c234ea-6b6b-4c98-bb92-dae1ecfc2887\",\n  \"variant\": \"normal\",\n  \"recovery\": false,\n  \"stats\": {\n    \"startTime\": \"2026-12-16T05:37:40.414Z\",\n    \"duration\": 10099.324,\n    \"expected\": 4,\n    \"skipped\": 0,\n    \"unexpected\": 0,\n    \"flaky\": 0\n  }\n}"
+        }
+      ]
+    },
+    {
+      "title": "Injected failure and original trace evidence",
+      "start": 198,
+      "duration": 66,
+      "beats": [
+        {
+          "heading": "The stale-locator run really failed",
+          "caption": "A different workflow deliberately used an outdated search test identifier. Three tests passed and one failed. Keeping the original failing run is essential: the later repair must be compared with this evidence, rather than replacing the failure with a successful report.",
+          "panel": "REPLAY • 2026-12-16T05:40:04.889Z\nRun: 0c0a468a-6ee2-4550-a67a-0372e78b4314\nExpected: 3 • Unexpected: 1 • Flaky: 0\nOriginal traces retained: 4"
+        },
+        {
+          "heading": "Actual browser image from the original trace",
+          "caption": "This browser image was extracted from the original failing search trace archive. It is not a recreated illustration. Static screenshots are only one part of the evidence: the action list and correlated locator information explain what the test attempted and why the expected interaction did not complete.",
+          "panel": "Original search failure trace\nScreenshot extracted from trace archive\nHistorical synthetic browser state",
+          "image": "assets/trace-0.jpg"
+        },
+        {
+          "heading": "Inspect the recorded action sequence",
+          "caption": "The action summary comes from trace events in that same archive. It helps separate setup actions from the search action that failed. Raw traces stay in the private evidence directories; this bundle publishes only curated synthetic fields and selected images, not a filesystem browser.",
+          "panel": "[\n  {\n    \"callId\": \"gfyr@266\",\n    \"action\": \"goto\"\n  },\n  {\n    \"callId\": \"gfyr@268\",\n    \"action\": \"continue\"\n  },\n  {\n    \"callId\": \"gfyr@270\",\n    \"action\": \"continue\"\n  },\n  {\n    \"callId\": \"gfyr@272\",\n    \"action\": \"continue\"\n  },\n  {\n    \"callId\": \"gfyr@274\",\n    \"action\": \"continue\"\n  },\n  {\n    \"callId\": \"gfyr@276\",\n    \"action\": \"Expect \\\"toBeVisible\\\"\",\n    \"selector\": \"internal:role=heading[name=\\\"Synthetic Orbit Shop\\\"s]\"\n  },\n  {\n    \"callId\": \"gfyr@278\",\n    \"action\": \"fill\",\n    \"selector\": \"internal:role=textbox[name=\\\"Email\\\"s]\",\n    \"value\": \"demo@example.test\"\n  },\n  {\n    \"callId\": \"gfyr@280\",\n    \"action\": \"fill\",\n    \"selector\": \"internal:label=\\\"Password\\\"s\",\n    \"value\": \"DemoOnly!123\"\n  },\n  {\n    \"callId\": \"gfyr@282\",\n    \"action\": \"click\",\n    \"selector\": \"internal:role=button[name=\\\"Login\\\"s]\"\n  },\n  {\n    \"callId\": \"gfyr@284\",\n    \"action\": \"fill\",\n    \"selector\": \"internal:testid=[data-testid=\\\"search-input\\\"s]\",\n    \"value\": \"Aurora\"\n  }\n]"
+        },
+        {
+          "heading": "Correlate the failed action and DOM evidence",
+          "caption": "The diagnosis cites the exact trace error and the DOM-search evidence associated with the failed call. Those references matter more than a persuasive explanation alone. A claim that a locator is stale needs observed page evidence that the intended control exists under a different supported locator.",
+          "panel": "{\n  \"classification\": \"test-script\",\n  \"confidence\": 0.9,\n  \"evidence\": [\n    \"trace:b62bf39ef8255299:error:1\",\n    \"trace:b62bf39ef8255299:dom-search:call:gfyr@284\"\n  ],\n  \"reason\": \"Locator mismatch for 'search-input'; intended textbox has a different test ID.\",\n  \"recommendedAction\": \"Update test script to use correct locator for the textbox.\"\n}"
+        }
+      ]
+    },
+    {
+      "title": "Trace-backed diagnosis, including uncertainty",
+      "start": 264,
+      "duration": 66,
+      "beats": [
+        {
+          "heading": "Do not hide unsuccessful diagnosis attempts",
+          "caption": "There were three earlier uncertain diagnoses before the accepted test-script diagnosis. They remain in the raw measurements. Showing only the final correct answer would overstate performance. In a production workflow, uncertainty should stop automatic recovery and request more evidence or human investigation.",
+          "panel": "Stale-locator diagnosis history\n1. uncertain — retained\n2. uncertain — retained\n3. uncertain — retained\n4. test-script — accepted with citations"
+        },
+        {
+          "heading": "The guard checks evidence, not confidence alone",
+          "caption": "The accepted model result classified the problem as a test-script issue with confidence zero point nine. A separate guard checked that its cited references existed and supported the classification. Confidence is a model output, not a measured probability that the diagnosis is correct.",
+          "panel": "{\n  \"decision\": \"accepted\",\n  \"reasonCode\": \"supported-citations-and-classification\",\n  \"reason\": \"Required evidence references exist and support the proposed classification.\",\n  \"proposedClassification\": \"test-script\",\n  \"admissibleClassification\": \"test-script\",\n  \"requiredEvidence\": [\n    \"trace:b62bf39ef8255299:error:1\",\n    \"trace:b62bf39ef8255299:dom-search:call:gfyr@284\"\n  ],\n  \"citedEvidence\": [\n    \"trace:b62bf39ef8255299:error:1\",\n    \"trace:b62bf39ef8255299:dom-search:call:gfyr@284\"\n  ]\n}"
+        },
+        {
+          "heading": "A second fault must not trigger the same repair",
+          "caption": "The wrong-total workflow is an application defect, not a locator problem. Its trace shows a mismatch between displayed cart total and arithmetic supported by fixed prices and quantities. The correct action is to report the arithmetic defect and retain the original assertion.",
+          "panel": "{\n  \"classification\": \"app-defect\",\n  \"confidence\": 0.95,\n  \"evidence\": [\n    \"trace:129a5fd63e3ea06f:error:0\",\n    \"trace:129a5fd63e3ea06f:cart:2\"\n  ],\n  \"reason\": \"Trace shows a cart-total mismatch; observed item quantities and fixed catalog prices independently support the asserted amount, not the displayed total.\",\n  \"recommendedAction\": \"Investigate cart arithmetic; do not weaken the approved assertion.\"\n}"
+        },
+        {
+          "heading": "Recovery depends on the failure category",
+          "caption": "Different categories lead to different permitted actions. A supported environment problem may allow one unchanged retry. A locator issue may allow one separately approved repair. A genuine application defect must not be hidden by weaker assertions, and an uncertain diagnosis must not authorize a speculative change.",
+          "panel": "test-script → reviewed locator diff\napp-defect → defect report, retain assertion\nenvironment/data → at most one unchanged retry\nuncertain → stop and gather evidence"
+        }
+      ]
+    },
+    {
+      "title": "Visible repair, explicit approval, bounded rerun",
+      "start": 330,
+      "duration": 66,
+      "beats": [
+        {
+          "heading": "One visible source change",
+          "caption": "The proposed repair replaces the stale direct test-id lookup with the existing page-object search method. The requirement stays the same: search for Aurora. This is not a general self-healing promise. It is one specific, evidence-backed maintenance change in a controlled synthetic application.",
+          "panel": "--- candidate-ab4d7273-acef-43c1-8683-4b92657fd98a.spec.js\n+++ repair-7d49cc25-0f17-4eb5-9114-df91c9181807.spec.js\n@@ -21,1 +21,1 @@\n-  await page.getByTestId(\"search-input\").fill(\"Aurora\");\n+  await shop.search(\"Aurora\");\n"
+        },
+        {
+          "heading": "Human approval occurred before recovery",
+          "caption": "The repair was subsequently explicitly approved by the user. Its exact SHA-256 identifies the approved code. This presentation replays that recorded approval; it does not submit a new approval or claim the assistant can substitute for the reviewer. There is one repair approval and one recovery execution.",
+          "panel": "{\n  \"approvedRepairSha256\": \"1fe5d42e1396c674a3ef6db48b3c36a329a11ddc06cbf02d5610f9372b205669\",\n  \"repairApprovals\": 1,\n  \"recoveryExecutions\": 1,\n  \"source\": \"Actual explicit user approval and one bounded Playwright recovery run\"\n}"
+        },
+        {
+          "heading": "The bounded recovery actually passed",
+          "caption": "The approved recovery run passed all four tests. Both before and after counts remain visible so the viewer can compare them. Five assertions existed before and after the change. The successful rerun therefore did not come from deleting checks or altering the expected business outcome.",
+          "panel": "{\n  \"before\": {\n    \"startTime\": \"2026-12-16T05:40:04.889Z\",\n    \"duration\": 26920.889,\n    \"expected\": 3,\n    \"skipped\": 0,\n    \"unexpected\": 1,\n    \"flaky\": 0\n  },\n  \"after\": {\n    \"startTime\": \"2026-12-16T06:10:14.550Z\",\n    \"duration\": 10091.625,\n    \"expected\": 4,\n    \"skipped\": 0,\n    \"unexpected\": 0,\n    \"flaky\": 0\n  },\n  \"assertionsBefore\": 5,\n  \"assertionsAfter\": 5\n}"
+        },
+        {
+          "heading": "Preserve evidence, not just a green badge",
+          "caption": "The four original trace archives still exist and are checksummed in this bundle manifest. The source hash and approved-repair hash are different because the locator line changed. Historical failure evidence remains independently inspectable even after recovery, which makes the maintenance decision auditable.",
+          "panel": "{\n  \"originalRun\": \"0c0a468a-6ee2-4550-a67a-0372e78b4314\",\n  \"recoveryRun\": \"f2e39017-6e0c-408a-ad86-0f71c3e1c4e3\",\n  \"originalCodeSha256\": \"8d62a97d73445b7db8d11f40805a7250657042abcf2c78567329825ad06c8c21\",\n  \"originalFailurePreserved\": true,\n  \"originalTraceCount\": 4\n}"
+        }
+      ]
+    },
+    {
+      "title": "Non-AI regression and recorded hosted CI",
+      "start": 396,
+      "duration": 66,
+      "beats": [
+        {
+          "heading": "Regression does not require a model",
+          "caption": "The conventional baseline can run without model credentials. That is important operationally: model outages must not disable ordinary application regression. The baseline uses deterministic data and isolated browser contexts; generated and deliberately failing examples are separately gated rather than silently joining the main suite.",
+          "panel": "Conventional Playwright baseline\n31 distinct tests\nNo model request required\nGenerated specs: explicit opt-in\nFault injection: explicit opt-in"
+        },
+        {
+          "heading": "Three historical baseline repetitions",
+          "caption": "The preserved baseline summary reports ninety-three passed executions across three repetitions of thirty-one distinct tests. All thirty-one passed every repeat. These are repeatability observations on this fixture, not statistical proof that production is defect-free or that flakiness can never occur.",
+          "panel": "{\n  \"id\": \"baseline-local-2026-12-16T05-29-33-019Z\",\n  \"complete\": true,\n  \"executions\": 93,\n  \"passed\": 93,\n  \"passRate\": 1,\n  \"distinctTests\": 31,\n  \"passedEveryRepeat\": 31,\n  \"repeatedRunStability\": 1\n}"
+        },
+        {
+          "heading": "Hosted CI is recorded evidence, not running now",
+          "caption": "The supplied verified hosted CI run succeeded for local and staging configurations. Each reported thirty-one baseline tests and eighty-nine unit tests, with one unit skip. This walkthrough deliberately makes no network request and does not rerun or independently refetch the hosted job.",
+          "panel": "RECORDED VERIFIED CI • parent-provided evidence\ngithub.com/lakshaygupta2004/AEROTEST-OPS-Mission-Control\n/actions/runs/49730943920\nlocal + staging: success\nEach: 31 baseline; 89 unit passed; 1 skipped"
+        },
+        {
+          "heading": "Fresh regression during this preparation",
+          "caption": "Unlike the preceding historical replay, this regression was freshly executed by the parent process during this preparation. The report records thirty-one passed tests with two workers and zero configured retries. No AI keys or newly generated repair code were used. The timestamp below comes directly from that fresh report.",
+          "panel": "{\n  \"label\": \"FRESH PREPARATION VALIDATION — not executed by video\",\n  \"stats\": {\n    \"startTime\": \"2026-12-16T06:28:01.995Z\",\n    \"duration\": 29190.426999999996,\n    \"expected\": 31,\n    \"skipped\": 0,\n    \"unexpected\": 0,\n    \"flaky\": 0\n  },\n  \"workers\": 2,\n  \"retries\": [\n    {\n      \"project\": \"\",\n      \"retries\": 0\n    }\n  ],\n  \"parentReportedWallSeconds\": 29.2,\n  \"scope\": \"synthetic local only; no model; no generated repair rerun\"\n}"
+        }
+      ]
+    },
+    {
+      "title": "Safety rejection versus unavailable-model fallback",
+      "start": 462,
+      "duration": 66,
+      "beats": [
+        {
+          "heading": "A rejected unsafe instruction is not a model success",
+          "caption": "The safety demonstration records an unsafe instruction rejected before execution. Neither the model nor the test runner was invoked. This demonstrates a specific negative gate on the supplied input; it does not establish that every possible adversarial instruction has been covered.",
+          "panel": "Historical safety test\nOutcome: unsafe instructions or secret-like content rejected\nModel invoked: false\nTest executed: false\nVerified: true"
+        },
+        {
+          "heading": "Unavailable live AI is explicitly distinguished",
+          "caption": "The unavailable-model demonstration requested live AI with intentionally blank example credentials. It produced an explicitly marked mock result and exit code two. That result is useful to test fallback behavior, but it must not be counted as successful live generation or hidden inside the live-model acceptance rate.",
+          "panel": "{\n  \"configuration\": \"Intentionally blank .env.example credentials\",\n  \"workflow\": \"5362978a-f29d-46f6-b463-47ffaecdb7f1\",\n  \"requestedMode\": \"live-ai\",\n  \"actualMode\": \"mock\",\n  \"realAI\": false,\n  \"exitCode\": 2,\n  \"outcome\": \"Live AI unavailable: explicit OPENAI_API_KEY is required\",\n  \"verified\": true,\n  \"note\": \"Fallback is explicitly not counted as live AI generation.\"\n}"
+        },
+        {
+          "heading": "Evidence is data, not a new instruction",
+          "caption": "Page text, model output, and trace strings must not become executable instructions merely because they appear in a tool result. This presentation renders panels with textContent, serves only allowlisted bundle assets, and blocks browser requests outside its loopback origin. No credentials or environment files are served.",
+          "panel": "Untrusted text → escaped text rendering\nHTTP server → explicit asset allowlist\nBrowser network → loopback origin only\nNo external sites • no Jira • no model API"
+        },
+        {
+          "heading": "What this safety demonstration does not prove",
+          "caption": "The guardrails limit supported actions and reduce exposure, but local approval records are not a multi-user security boundary. A synthetic input rejection is not a penetration test. Any production adoption still needs real authorization, secret handling, operational monitoring, and a wider independently reviewed threat model.",
+          "panel": "Demonstrated: specific rejection and explicit fallback\nNot demonstrated: universal injection resistance\nNot demonstrated: enterprise identity enforcement\nNot demonstrated: production deployment security"
+        }
+      ]
+    },
+    {
+      "title": "Honest measurements and remaining manual work",
+      "start": 528,
+      "duration": 66,
+      "beats": [
+        {
+          "heading": "Use the full denominator",
+          "caption": "The recorded live-model history contains twelve requests. Candidate generation accepted two of four requests, or fifty percent. Approval was two of two validated candidates; that different denominator must not be confused with generation success. Invalid attempts are retained rather than quietly discarded.",
+          "panel": "{\n  \"requests\": 12,\n  \"generation\": {\n    \"liveCandidateRequests\": 4,\n    \"schemaValidRequests\": 2,\n    \"requestAcceptanceRate\": 0.5,\n    \"validatedCandidateArtifacts\": 2,\n    \"humanApprovedCandidates\": 2,\n    \"humanApprovalRateOfValidatedCandidates\": 1,\n    \"unapprovedCandidatesAreNotAssumedRejected\": true,\n    \"scenarioReviews\": [\n      {\n        \"workflow\": \"15d6c1e7-1672-4e2e-aaf4-402a20b2762c\",\n        \"selected\": 4,\n        \"rejected\": 4,\n        \"edited\": 4\n      },\n      {\n        \"workflow\": \"45790cff-f4f1-4a6c-a29a-7fb25f1f232e\",\n        \"selected\": 4,\n        \"rejected\": 3,\n        \"edited\": 0\n      }\n    ]\n  }\n}"
+        },
+        {
+          "heading": "Diagnosis accuracy includes uncertainty",
+          "caption": "Across five scored diagnosis attempts, two were correct and three were uncertain. That is forty percent accuracy across all attempts, not one hundred percent accuracy from selecting the final answers. The dataset contains known synthetic faults and is too small for a universal performance claim.",
+          "panel": "{\n  \"scoredAttempts\": 5,\n  \"correct\": 2,\n  \"uncertain\": 3,\n  \"accuracy\": 0.4\n}"
+        },
+        {
+          "heading": "Latency and cost are measured with caveats",
+          "caption": "The historical mean request latency was about five point five seconds and the median was four point five seconds. The token-based cost estimate is roughly zero point zero zero three five dollars across twelve priced requests. It uses configured rates and reported tokens, not a provider invoice.",
+          "panel": "{\n  \"requests\": 12,\n  \"schemaAccepted\": 10,\n  \"schemaRejected\": 2,\n  \"tokens\": {\n    \"input\": 10390,\n    \"output\": 3364\n  },\n  \"latencyMs\": {\n    \"mean\": 5529.833333333333,\n    \"median\": 4526,\n    \"maximum\": 12822\n  },\n  \"costEstimateUsd\": 0.0035000999999999995,\n  \"pricedRequestCount\": 12,\n  \"pricingCaveat\": \"Estimate from explicit configured USD-per-million rates and provider-reported tokens; not an invoice.\"\n}"
+        },
+        {
+          "heading": "Manual productivity and ownership remain unproven",
+          "caption": "No manual-versus-AI productivity improvement is claimed. Comparable user-timed tasks are still pending. The associate must independently explain the code, review requirements, and perform any required authoring exercise. This assistant-led recording supports preparation and evidence review; it cannot certify that independent work has occurred.",
+          "panel": "{\n  \"status\": \"pending-user-measurement\",\n  \"speedup\": null,\n  \"note\": \"User chose to defer actual manual timing. No productivity improvement is claimed.\"\n}"
+        }
+      ]
+    },
+    {
+      "title": "Technical Q&A and evidence handoff",
+      "start": 594,
+      "duration": 66,
+      "beats": [
+        {
+          "heading": "Why use a DSL instead of arbitrary generated code?",
+          "caption": "A constrained plan separates model creativity from execution authority. The validator can reject unsupported actions and missing assertions before rendering predictable Playwright source. The tradeoff is limited expressiveness: supporting a new interaction requires deliberate schema, renderer, test, and review changes rather than accepting arbitrary model JavaScript.",
+          "panel": "Q: Why a bounded test-plan language?\nA: Validate semantics before code execution.\nTradeoff: fewer supported actions.\nExtension requires schema + renderer + tests + review."
+        },
+        {
+          "heading": "Why not automatically heal every failing locator?",
+          "caption": "An element mismatch may reflect an actual product regression, not just a renamed selector. Automatic replacement can make the test pass while violating the requirement. Here the repair is allowed only after evidence supports the same intended control, the diff is visible, and a human approves its exact code hash.",
+          "panel": "Q: Why require a separate repair approval?\nA: A green result is not enough.\nSame intent + supporting trace + minimal diff\n+ unchanged assertions + bounded execution"
+        },
+        {
+          "heading": "How can another reviewer reproduce the presentation?",
+          "caption": "The recording script requires the explicit record flag, launches a new headed browser context, and visits only this static loopback bundle. It spends sixty-six seconds on each chapter, changing the evidence and explanation four times per chapter. It never invokes the historical tests, approvals, or AI requests.",
+          "panel": "node presentation/record.mjs --record\n660 seconds real elapsed playback\n10 chapters × 66 seconds\n40 distinct explanatory evidence beats\nManifest: source hashes + finalized video checksum"
+        },
+        {
+          "heading": "Final scope and handoff",
+          "caption": "The strongest evidence is the preserved chain from scenario review to approved source, actual failure, trace-based diagnosis, reviewed one-line repair, and bounded passing recovery. Limitations remain visible: small synthetic coverage, imperfect model results, and pending independent human assessment. This concludes the assistant-led technical walkthrough.",
+          "panel": "ASSISTANT-LED WALKTHROUGH — NOT INDEPENDENT DELIVERY\nEvidence replay complete\nNarrative + Q&A + chapter timestamps included\nOriginal failure traces preserved\nNo claimed manual speedup or universal AI reliability"
+        }
+      ]
+    }
+  ],
+  "traceHashes": [
+    {
+      "path": "workflows/45790cff-f4f1-4a6c-a29a-7fb25f1f232e/runs/0c0a468a-6ee2-4550-a67a-0372e78b4314/test-results/generated-reviewed-45790cf-12114-S2-Invalid-login-attempt-2-/trace.zip",
+      "sha256": "46199eba6f07bc54cf8b3dd8fddd919fea2823f47476dfdad3db929cba16d462"
+    },
+    {
+      "path": "workflows/45790cff-f4f1-4a6c-a29a-7fb25f1f232e/runs/0c0a468a-6ee2-4550-a67a-0372e78b4314/test-results/generated-reviewed-45790cf-50508-d98a-S7-Empty-cart-state-4-/trace.zip",
+      "sha256": "529e648fe59db3886731770f0e50879bb8260d0ac0e616977fea0b9ada9c77c3"
+    },
+    {
+      "path": "workflows/45790cff-f4f1-4a6c-a29a-7fb25f1f232e/runs/0c0a468a-6ee2-4550-a67a-0372e78b4314/test-results/generated-reviewed-45790cf-b3d88-rch-for-existing-product-3-/trace.zip",
+      "sha256": "b62bf39ef8255299085d46397208760f18dcb0b25e45ee3f5271dc9107080663"
+    },
+    {
+      "path": "workflows/45790cff-f4f1-4a6c-a29a-7fb25f1f232e/runs/0c0a468a-6ee2-4550-a67a-0372e78b4314/test-results/generated-reviewed-45790cf-c4685-ogin-and-product-display-1-/trace.zip",
+      "sha256": "9f21076badb0df7ff6a3834cb576da92878302faf35fb3fffadda62e9756ce6a"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+WEBVTT
+
+1
+00:00.000 --> 01:06.000
+Scope, story and architecture
+
+2
+01:06.000 --> 02:12.000
+Historical live AI and human scenario review
+
+3
+02:12.000 --> 03:18.000
+Generated source gate and passing execution
+
+4
+03:18.000 --> 04:24.000
+Injected failure and original trace evidence
+
+5
+04:24.000 --> 05:30.000
+Trace-backed diagnosis, including uncertainty
+
+6
+05:30.000 --> 06:36.000
+Visible repair, explicit approval, bounded rerun
+
+7
+06:36.000 --> 07:42.000
+Non-AI regression and recorded hosted CI
+
+8
+07:42.000 --> 08:48.000
+Safety rejection versus unavailable-model fallback
+
+9
+08:48.000 --> 09:54.000
+Honest measurements and remaining manual work
+
+10
+09:54.000 --> 11:00.000
+Technical Q&A and evidence handoff
