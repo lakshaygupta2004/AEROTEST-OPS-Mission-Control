@@ -1,0 +1,77 @@
+name: QE checklist baseline
+
+on:
+  push:
+    branches:
+      - main
+      - feature/checklist-playwright-20261216
+    paths:
+      - 'qe/**'
+      - '.github/workflows/qe-checklist.yml'
+  pull_request:
+    paths:
+      - 'qe/**'
+      - '.github/workflows/qe-checklist.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    name: Baseline (${{ matrix.environment }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [local, staging]
+    defaults:
+      run:
+        working-directory: qe
+    env:
+      CI: 'true'
+      QE_ENV: ${{ matrix.environment }}
+      QE_OUTPUT_DIR: artifacts/${{ matrix.environment }}
+      QE_BROWSER_CHANNEL: chromium
+      QE_INCLUDE_FAULTS: 'false'
+      QE_INCLUDE_GENERATED: 'false'
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: qe/package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Install Chromium and system dependencies
+        id: browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run deterministic unit tests
+        run: npm run test:unit
+
+      - name: Run Playwright baseline without retries
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: npm test -- --retries=0
+
+      - name: Upload HTML, JSON, JUnit and failure evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: qe-baseline-${{ matrix.environment }}-${{ github.run_attempt }}
+          path: |
+            qe/artifacts/${{ matrix.environment }}/html-report/
+            qe/artifacts/${{ matrix.environment }}/test-results/
+            qe/artifacts/${{ matrix.environment }}/report.json
+            qe/artifacts/${{ matrix.environment }}/junit.xml
+          if-no-files-found: warn
+          retention-days: 14

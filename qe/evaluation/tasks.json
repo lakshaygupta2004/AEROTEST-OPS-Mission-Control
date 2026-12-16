@@ -1,0 +1,14 @@
+{
+  "shop-login-cart": {
+    "title": "Login, find a seeded product, add it and verify the cart",
+    "scope": "Synthetic localhost shop only. Login as demo@example.test with DemoOnly!123, search Aurora Backpack, add one item, open cart and assert identity, quantity one and total $39.99.",
+    "acceptance": ["Login succeeds", "Only the matching seeded product is selected", "Cart contains Aurora Backpack with quantity one", "Cart total equals $39.99"],
+    "timingBoundary": "Start before authoring; stop after reviewing and successfully running the same approved test. Include review/debug time. Never compare model-only latency to human end-to-end time."
+  },
+  "invalid-login": {
+    "title": "Reject invalid synthetic credentials",
+    "scope": "Synthetic localhost shop only. Submit demo@example.test with a deliberately incorrect password and assert the error and lack of catalog access.",
+    "acceptance": ["Visible invalid credentials error", "No authenticated catalog access"],
+    "timingBoundary": "Start before authoring; stop after reviewing and successfully running the test. Include review/debug time."
+  }
+}

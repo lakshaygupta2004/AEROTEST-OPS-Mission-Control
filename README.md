@@ -4,6 +4,10 @@
 
 This implementation adds a browser-based workbench alongside the existing local Flask and Java tooling. Start with **Check this site**, review the criteria, select priorities and impact levels, apply the filter to the workflow, then approve the exact checks in Agent 5. Agent 6 provides observation frames, logs, traceability, a six-sheet XLSX, HTML, JSON, CSV, JUnit and a checksummed ZIP. Stored runs stay in the current browser.
 
+## Separate QE checklist framework
+
+The [QE checklist framework](qe/README.md) is a separate, localhost-only synthetic-shop Playwright project. See its [architecture](qe/ARCHITECTURE.md) and [CI workflow](.github/workflows/qe-checklist.yml). It does not change production deployments.
+
 ## Run locally
 
 Use Node 24. Run `npm ci && npm test && npm run build` in web and `npm ci && npm run build` in backend. From backend, run `node test/workspace.mjs` for the two-origin Chromium UI check. Set LIVE_HOME=yes only for an authorized read-only IRCTC Air homepage check. It writes a local ZIP under /tmp. The separate test/live.mjs diagnostic checks a dynamic title which can differ by render timing.

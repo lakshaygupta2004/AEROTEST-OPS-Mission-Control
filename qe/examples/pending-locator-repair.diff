@@ -1,0 +1,5 @@
+--- candidate-ab4d7273-acef-43c1-8683-4b92657fd98a.spec.js
++++ repair-7d49cc25-0f17-4eb5-9114-df91c9181807.spec.js
+@@ -21,1 +21,1 @@
+-  await page.getByTestId("search-input").fill("Aurora");
++  await shop.search("Aurora");

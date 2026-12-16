@@ -1,0 +1,18 @@
+﻿{
+    "source":  "Actual live-model diagnosis of deterministic localhost wrong-total fault",
+    "mode":  "live",
+    "realAI":  true,
+    "result":  {
+                   "classification":  "app-defect",
+                   "confidence":  0.95,
+                   "evidence":  [
+                                    "trace:129a5fd63e3ea06f:error:0",
+                                    "trace:129a5fd63e3ea06f:cart:2"
+                                ],
+                   "reason":  "Trace shows a cart-total mismatch; observed item quantities and fixed catalog prices independently support the asserted amount, not the displayed total.",
+                   "recommendedAction":  "Investigate cart arithmetic; do not weaken the approved assertion."
+               },
+    "scope":  "Synthetic fixed products only; no external application data",
+    "groundTruth":  "app-defect",
+    "note":  "Trace identifiers identify preserved local evidence; full traces are not embedded in this public example."
+}

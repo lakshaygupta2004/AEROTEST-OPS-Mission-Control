@@ -1,0 +1,12 @@
+node_modules/
+artifacts/
+outputs/
+evidence/
+playwright-report/
+test-results/
+workflows/
+evaluation/results/
+tests/generated/
+.env
+.env.*
+!.env.example

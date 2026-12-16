@@ -1,0 +1,23 @@
+{
+  "name": "aerotest-synthetic-shop-qe",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic localhost-only synthetic shop quality engineering",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "playwright test",
+    "test:staging": "node app/run-staging.js",
+    "test:headed": "playwright test --headed",
+    "report": "node app/show-report.js",
+    "test:unit": "node --test tests/unit/*.test.js",
+    "qe": "node cli.mjs",
+    "evaluate": "node evaluation/measure.mjs baseline --repeats 3 --environment local",
+    "evaluate:summary": "node evaluation/measure.mjs summary"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "fflate": "^0.8.2",
+    "zod": "^4.3.6"
+  }
+}
